@@ -48,10 +48,14 @@ Claude writes the code and estimates the cost. You run it.
 - **Private** uses only providers that run the model inside a hardware enclave (TEE), so the
   provider's operator can't read your content.
 
+Providers may be in other countries, including China, and the plugin can't guarantee where your
+content is processed.
+
 **0G itself is a separate question, even in Private mode.** 0G's router can read a request on its
 way to the provider unless the request is encrypted for the provider's enclave, and 0G does that
-only for some models. The model list marks them `e2ee: required`. If 0G must not be able to read
-your content, ask Claude for one of these models and for code that requires encrypted transit.
+only for some models. The model list marks them `e2ee: required`, and it applies to chat, embeddings
+and decisions requests, not to `/v1/responses`. If 0G must not be able to read your content, ask
+Claude for one of these models and for code that requires encrypted transit.
 
 For a model without `e2ee: required`, 0G's router can read the request, also in Private mode. Where
 the privacy policy's summary differs, rely on the model's `e2ee` value. These are 0G's published

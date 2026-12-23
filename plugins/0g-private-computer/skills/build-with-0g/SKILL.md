@@ -6,9 +6,9 @@ description:
   decisions endpoints to an app or script; look up its live models, USD prices and trust modes
   (Standard, Verified, Private); and diagnose its errors. Use only when the user names 0G Private
   Computer, pc.0g.ai or router-api.0g.ai, asks for AI models or inference on 0G, or when the code in
-  question already calls router-api.0g.ai. Does not cover connecting Claude Code or another coding
-  tool to 0G models, generating or editing images, video or audio, payments, or other 0G products
-  such as 0G Compute with a wallet, 0G Storage or 0G Chain.
+  question already calls router-api.0g.ai. 0G also offers things this plugin leaves out, such as
+  connecting Claude Code or another coding tool to 0G models, generating or editing images, video or
+  audio, payments, and other 0G products such as 0G Compute with a wallet, 0G Storage or 0G Chain.
 ---
 
 # Build with 0G Private Computer
@@ -33,6 +33,8 @@ user can check on https://pc.0g.ai.
 - **Generating or editing images, video or audio**, including reading text aloud.
 - **Running a coding tool on 0G models**, such as connecting Claude Code to 0G. Don't edit the
   tool's settings or environment for this.
+- **0G's own web search and page fetching** (`fees_usd` in `/v1/models`). They cost extra and don't
+  work with `e2ee: required` models.
 - **Payments and account funding.** The user does this on pc.0g.ai. Quote prices in US dollars only.
 - **Training models**, and any 0G product other than this API.
 - **Models marked `mature`, or modified to refuse less** (`modified_by`, or a name or description
@@ -108,15 +110,15 @@ open https://pc.0g.ai/models and tell you what they see; don't answer from memor
 
 `/v1/models` shows only the lowest tier, with nothing to say that higher ones exist, so never
 conclude from it that long prompts cost the same. This takes one or more models and prints one line
-per provider and tier: model, mode, health, `max_input_tokens`, USD per token for input and output,
-the price for writing to a prompt cache, and any discount that ends.
+per provider and tier: model, provider, mode, health, `max_input_tokens`, USD per token for input
+and output, the price for writing to a prompt cache, and any discount.
 
 ```bash
 curl -s https://router-api.0g.ai/v1/providers | jq -r '.data[]
   | select(.canonical_id | IN("<model id>", "<another model id>")) | . as $p
   | (.pricing_usd.tiered_pricing // [.pricing_usd + {max_input_tokens: 0}])[]
-  | [$p.canonical_id, $p.trust_mode, "healthy=\($p.is_healthy)", .max_input_tokens, .prompt, .completion,
-     "cache_write=\($p.pricing_usd.cache_write // "-")", "ends=\($p.promotion | if .ends_at then {ends_at, list_pricing_usd} else "-" end)"] | @tsv'
+  | [$p.canonical_id, $p.provider_name, $p.trust_mode, "healthy=\($p.is_healthy)", .max_input_tokens, .prompt, .completion,
+     "cache_write=\($p.pricing_usd.cache_write // "-")", "discount=\($p.promotion | if . then {ends_at, list_pricing_usd} else "-" end)"] | @tsv'
 ```
 
 - **Choose the tier** by the length of one prompt, not of the whole batch: the first line of that
@@ -125,12 +127,13 @@ curl -s https://router-api.0g.ai/v1/providers | jq -r '.data[]
 - **If providers differ**, in price or in where a tier starts, give the range from the cheapest to
   the most expensive provider that meets the user's trust mode and isn't `healthy=false`. The app
   can be routed to any of them.
-- **Discounts** are already included in these prices. `ends` shows when one stops and the full price
-  (`list_pricing_usd`) that applies afterwards. Give both, and use the full price for later usage.
+- **Discounts** are already included in these prices. `discount` shows when one stops (`ends_at`)
+  and the full price (`list_pricing_usd`). Give both prices, and use the full price for usage after
+  that date. If `ends_at` is missing or null, say that the price is discounted and that the end date
+  is unknown, so it may not last, and give the cost at both prices.
 - **Prompt caching** can change the cost: input written to a cache can cost more than the input
   price. `cache_write` is listed for the lowest tier only. Say so if the estimate leaves caching
   out.
-- **Web search and page fetching by 0G** cost extra (`fees_usd` in `/v1/models`).
 - If you can't do this lookup, say that long prompts may cost more than your figure.
 
 ## Trust modes
