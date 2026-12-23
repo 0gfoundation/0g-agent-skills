@@ -1,0 +1,19 @@
+{
+  "name": "0g-private-computer",
+  "displayName": "0G Private Computer",
+  "version": "1.0.0",
+  "description": "Build apps on 0G Private Computer's OpenAI-compatible API, look up its live models, USD prices and trust modes, and fix its errors. Instructions only: no servers, hooks or scripts, and it never handles your API key.",
+  "author": {
+    "name": "0G Foundation",
+    "url": "https://0g.ai"
+  },
+  "homepage": "https://pc.0g.ai",
+  "repository": "https://github.com/0gfoundation/0g-agent-skills",
+  "license": "MIT",
+  "keywords": ["0g", "private-computer", "openai-compatible", "inference", "embeddings"],
+  "documentationUrl": "https://github.com/0gfoundation/0g-agent-skills/tree/main/plugins/0g-private-computer",
+  "supportUrl": "https://github.com/0gfoundation/0g-agent-skills/issues",
+  "privacyPolicyUrl": "https://pc.0g.ai/privacy",
+  "termsOfServiceUrl": "https://pc.0g.ai/terms",
+  "network": { "hosts": ["router-api.0g.ai"] }
+}
