@@ -52,16 +52,16 @@ for models, prices and trust modes:
 
 Models are served by the 0G Router at `https://router-api.0g.ai/v1`, which is OpenAI-compatible and
 also offers an Anthropic-compatible messages API. The catalog and the model pages are updated before
-the docs at https://docs.0g.ai; when they differ, follow pc.0g.ai.
+the docs at https://pc.0g.ai/docs; when they differ, follow the catalog and the model pages.
 
 Every request runs under a trust mode, set per request with the header `X-0G-Provider-Trust-Mode` or
 by the API key's default:
 
-| Mode               | What it guarantees                                                                                                                                                                                                      | Header value    |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
-| Standard (default) | Routes across the full catalog, including community-hosted channels, for the best price and availability. No privacy or verification guarantee beyond the serving provider's own policy.                                | omit the header |
-| Verified           | Routes only to endpoints with verified provenance, so the model and route that served the request can be proven. Privacy follows the serving provider's policy.                                                         | `verified`      |
-| Private            | Uses supported TEE-backed providers with encrypted routing, hardware isolation and zero data retention for prompt content. Availability depends on the selected model. Routing and billing metadata may remain visible. | `private`       |
+| Mode               | What it guarantees                                                                                                                                                                                                                                                                                                                                                                                                                                                            | Header value    |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| Standard (default) | Routes across the full catalog, including community-hosted channels, for the best price and availability. No privacy or verification guarantee beyond the serving provider's own policy.                                                                                                                                                                                                                                                                                      | omit the header |
+| Verified           | Routes only to endpoints with verified provenance, so the model and route that served the request can be proven. Privacy follows the serving provider's policy.                                                                                                                                                                                                                                                                                                               | `verified`      |
+| Private            | Routes only to TeeML providers: the model runs and signs its response inside a TEE, and those providers commit to discarding prompt content. It does not encrypt the prompt in transit by itself: that is the separate header `X-0G-Encrypted-Transit: required`, and without it the Router can read the prompt. Availability depends on the selected model. Routing and billing metadata may remain visible. See [Private mode](https://pc.0g.ai/docs/privacy/private-mode). | `private`       |
 
 ### List available models
 
@@ -260,9 +260,9 @@ Near misses:
 - "Get the text from this video": if the user wants the spoken words, it is speech, and the audio
   has to be extracted first (ask before installing a tool for that). Otherwise it is video
   understanding.
-- "Edit this image" is image editing, not image generation from scratch: it needs a model whose
-  `/v1/models` entry has `image_capabilities.references`. If none does, say so instead of generating
-  a new image.
+- "Edit this image" is image editing, not image generation from scratch: it needs an `image-editing`
+  model, or a `text-to-image` model whose `/v1/models` entry has `image_capabilities.references`. If
+  neither exists, say so instead of generating a new image.
 - "Read this aloud" is text-to-speech, served by `text-to-speech` models. A transcription
   (`speech-to-text`) model can't do it.
 - "Semantic search" or "RAG over my docs": building the index and embedding each query is

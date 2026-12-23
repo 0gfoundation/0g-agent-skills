@@ -56,33 +56,33 @@ models through the Router.
 Paid requests are billed by what the provider actually ran, not by whether your connection stayed
 open. So a timeout does not mean the request didn't happen.
 
-| Situation                                                | Rule                                                                                                                                   |
-| -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `400`, `401`, `402`, `403`                               | Don't retry until the request, key or balance has changed. See [Troubleshooting](troubleshooting.md).                                  |
-| `429`                                                    | Wait for the `Retry-After` header (seconds), then retry. Never retry in a tight loop.                                                  |
-| `502`                                                    | Retry once; a provider may have recovered.                                                                                             |
-| `503`                                                    | Don't loop. Check https://pc.0g.ai/status; use another model, or wait.                                                                 |
-| `500`                                                    | Don't loop. Report it with the `request_id` from the error body.                                                                       |
-| A paid request times out (image, TTS, video submit)      | Don't resend automatically. The request may still have run and been billed: check usage first, tell the user, and ask before retrying. |
-| An async job (image async, video) times out on your side | Keep polling the same job id. Don't submit again.                                                                                      |
-| Long text output                                         | Use `stream: true`; long non-streaming requests can time out.                                                                          |
+| Situation                                                | Rule                                                                                                                                                                                                                                                                                             |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `400`, `401`, `402`, `403`                               | Don't retry until the request, key or balance has changed. The exception is `402 insufficient_balance_inflight`: retry briefly once other requests finish. See [Troubleshooting](troubleshooting.md).                                                                                            |
+| `429`                                                    | Wait for the `Retry-After` header (seconds), then retry. Never retry in a tight loop. `credit_limit_exceeded` needs the key's limit to reset or be raised.                                                                                                                                       |
+| `502`                                                    | Retry a few times with backoff, then stop; a provider may have recovered.                                                                                                                                                                                                                        |
+| `503`                                                    | Don't loop. Check https://pc.0g.ai/status; use another model, or wait. Only `vault_unavailable` and `pay_gate_unavailable` are worth a retry with backoff.                                                                                                                                       |
+| `500`                                                    | Don't loop. Report it with the `request_id` from the error body.                                                                                                                                                                                                                                 |
+| A paid request times out (image, TTS, video submit)      | Don't resend automatically. The request may still have run and been billed. For a synchronous image, fetch the stored result free with `GET /images/results/{request_id}` (kept about an hour; the id is in usage history). Otherwise check usage first, tell the user, and ask before retrying. |
+| An async job (image async, video) times out on your side | Keep polling the same job id. Don't submit again.                                                                                                                                                                                                                                                |
+| Long text output                                         | Use `stream: true`; a long non-streaming request can end in `504 non_streaming_timeout`.                                                                                                                                                                                                         |
 
 Each modality below lists only what is specific to it.
 
 ## Endpoints by modality
 
-| The user wants                                       | Modality            | Endpoint                                                                                                                           | Catalog service type                                                           |
-| ---------------------------------------------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| Chat, code, reasoning, tool calls                    | Text                | `POST /chat/completions`, or the Anthropic-compatible `POST /messages` (for Anthropic SDKs and tools)                              | `chatbot` (`supported_formats` lists `openai` and, where offered, `anthropic`) |
-| Read a screenshot, photo, chart or scanned page      | Image understanding | `POST /chat/completions` with image content                                                                                        | `chatbot` (model whose `input_modalities` include `image`)                     |
-| Create an image from a description                   | Image generation    | `POST /images/generations`; for models with `async_supported: true`, `POST /async/images/generations`, then `GET /async/jobs/{id}` | `text-to-image`                                                                |
-| Change an existing image                             | Image editing       | `POST /images/generations` with reference images (synchronous)                                                                     | `text-to-image` (model with `image_capabilities.references`)                   |
-| Turn speech into text                                | Transcription       | `POST /audio/transcriptions`                                                                                                       | `speech-to-text`                                                               |
-| Read text aloud                                      | Text-to-speech      | `POST /audio/speech`                                                                                                               | `text-to-speech`                                                               |
-| Create a video from text or images                   | Video generation    | `POST /videos`, then `GET /videos/{id}`, then `GET /videos/{id}/content`                                                           | `video-generation`                                                             |
-| Ask questions about a video                          | Video understanding | See the model's page                                                                                                               | `chatbot` (model whose `input_modalities` include `video`)                     |
-| Turn text into vectors for search, clustering or RAG | Embeddings          | `POST /embeddings`                                                                                                                 | `embedding`                                                                    |
-| Classify, route, score or flag a text                | Decisions           | `POST /decisions`                                                                                                                  | `decisions`                                                                    |
+| The user wants                                       | Modality            | Endpoint                                                                                                                                                                              | Catalog service type                                                           |
+| ---------------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Chat, code, reasoning, tool calls                    | Text                | `POST /chat/completions`, or the Anthropic-compatible `POST /messages` (for Anthropic SDKs and tools)                                                                                 | `chatbot` (`supported_formats` lists `openai` and, where offered, `anthropic`) |
+| Read a screenshot, photo, chart or scanned page      | Image understanding | `POST /chat/completions` with image content                                                                                                                                           | `chatbot` (model whose `input_modalities` include `image`)                     |
+| Create an image from a description                   | Image generation    | `POST /images/generations`; for models with `async_supported: true`, `POST /async/images/generations`, then `GET /async/jobs/{id}`                                                    | `text-to-image`                                                                |
+| Change an existing image                             | Image editing       | `POST /images/edits` (multipart) for `image-editing` models; or `POST /images/generations` with reference images for `text-to-image` models that list `image_capabilities.references` | `image-editing`, or `text-to-image` with `image_capabilities.references`       |
+| Turn speech into text                                | Transcription       | `POST /audio/transcriptions`                                                                                                                                                          | `speech-to-text`                                                               |
+| Read text aloud                                      | Text-to-speech      | `POST /audio/speech`                                                                                                                                                                  | `text-to-speech`                                                               |
+| Create a video from text or images                   | Video generation    | `POST /videos`, then `GET /videos/{id}`, then `GET /videos/{id}/content`                                                                                                              | `video-generation`                                                             |
+| Ask questions about a video                          | Video understanding | See the model's page                                                                                                                                                                  | `chatbot` (model whose `input_modalities` include `video`)                     |
+| Turn text into vectors for search, clustering or RAG | Embeddings          | `POST /embeddings`                                                                                                                                                                    | `embedding`                                                                    |
+| Classify, route, score or flag a text                | Decisions           | `POST /decisions`                                                                                                                                                                     | `decisions`                                                                    |
 
 Classify the request first with [step 2](../SKILL.md#step-2-which-modality-build-and-try-only); this
 table only maps the result to an endpoint. The service type column is the `type` of the model in
@@ -94,13 +94,12 @@ them when they differ from the notes below.
 
 - Stream (`stream: true`) for anything a person watches, such as a chat UI, and for long outputs.
 - Use tool calling only on models whose catalog entry shows that capability.
-- Use the Anthropic-compatible `POST /messages` only when the client or SDK speaks that format.
-  Prefer a model whose catalog entry lists `anthropic` in `supported_formats`; for a model that
-  doesn't, don't assume `/messages` works (and don't claim it is blocked): use
-  `POST /chat/completions`, or ask the user before trying. If the client appends `/v1/messages`
-  itself, set its base URL to `https://router-api.0g.ai` (without `/v1`), so the path isn't doubled.
-  The key can go in `x-api-key` (what Anthropic SDKs send) or in `Authorization: Bearer`. The
-  model's page shows the exact request and headers.
+- Use the Anthropic-compatible `POST /messages` only when the client or SDK speaks that format, and
+  only with a model whose catalog entry lists `anthropic` in `supported_formats`. Any other model is
+  refused with `400 model_format_mismatch`; use `POST /chat/completions` for it. If the client
+  appends `/v1/messages` itself, set its base URL to `https://router-api.0g.ai` (without `/v1`), so
+  the path isn't doubled. The key can go in `x-api-key` (what Anthropic SDKs send) or in
+  `Authorization: Bearer`. The model's page shows the exact request and headers.
 
 **Image understanding.**
 
@@ -115,38 +114,56 @@ them when they differ from the notes below.
 2. Choose the path by the model's `async_supported` field in `/v1/models` (or its page at
    `https://pc.0g.ai/models/<model-id>`). Send `model`, `prompt`, `n` and `size`;
    `image_capabilities` gives `max_n` and the supported sizes.
-   - `true`: submit to `POST /async/images/generations`, then poll `GET /async/jobs/{id}` with the
-     identifiers from the submit response. Wait as long as the `Retry-After` header says; if it is
-     missing, wait 2 to 3 seconds between polls.
+   - `true`: submit to `POST /async/images/generations` (it answers `202` with `jobId` and
+     `provider_address`), then poll `GET /async/jobs/{jobId}?provider_address=<provider_address>`
+     until `status` is `completed` or `failed`. Wait as long as the `Retry-After` header says; if it
+     is missing, wait 2 to 3 seconds between polls. The images are in `data.data[]`.
    - `false`: send the request to `POST /images/generations` and wait for the response. Generation
-     can take tens of seconds, so set a long client timeout.
+     can take tens of seconds, so set a long client timeout, and turn off the SDK's automatic
+     retries: each retry that succeeds is another billed image. An HTTP `200` can still carry an
+     `error` object, so check the body for images.
 3. Save the result in the form the response gives: base64 in `data[].b64_json` (decode it), or a URL
    (download it). Save to a file path the user agreed on; don't paste base64 into the conversation.
 4. For timeouts, follow [Retries and timeouts](#retries-and-timeouts): keep polling an async job;
-   don't resend a synchronous call without asking.
+   for a synchronous call, fetch the stored result with `GET /images/results/{request_id}` instead
+   of resending it.
 
 **Image editing.**
 
-1. Use only a `text-to-image` model whose `/v1/models` entry has `image_capabilities.references`. A
-   model without that field takes text only. If no model has it, tell the user that editing isn't
-   offered right now; don't generate a new image from scratch without saying so.
-2. Tell the user the per-image price from the catalog, and wait for their OK.
-3. Send `POST /images/generations` with `model` and the edit instruction as `prompt`, as usual. Put
-   the source image in the field `references.fields` names (`image` or `images`), in a form
-   `references.accepts` lists (`url` or `data_uri`). Convert a local file to a
-   `data:image/...;base64,...` URI. For how many images and how large, see `references.max`,
-   `image_capabilities.size` and the model's page at `https://pc.0g.ai/models/<model-id>`.
-4. These models don't take async jobs. Handle a timeout as for any synchronous paid call (see
-   [Retries and timeouts](#retries-and-timeouts)).
+1. There are two routes; `image_capabilities.references.endpoint` in `/v1/models` names the one a
+   model uses. A model on neither route takes text only. If no model offers either, tell the user
+   that editing isn't offered right now; don't generate a new image from scratch without saying so.
+   - An `image-editing` model takes `POST /images/edits` (multipart).
+   - A `text-to-image` model with `image_capabilities.references` takes `POST /images/generations`
+     with reference images.
+2. Tell the user the price from the catalog, and wait for their OK. A model without
+   `pricing_usd.image` is billed by tokens, so its cost per image isn't known in advance; say so.
+3. Send the request:
+   - `POST /images/edits`: `multipart/form-data` with `model`, the edit instruction as `prompt`, and
+     the source image as a file part named `image` (repeat the part for several images, up to
+     `references.max`). A JSON body is refused. Model-specific fields are listed in
+     `image_capabilities.controls`.
+   - `POST /images/generations`: JSON with `model` and the edit instruction as `prompt`, as usual.
+     Put the source image in the field `references.fields` names (`image` or `images`), in a form
+     `references.accepts` lists (`url` or `data_uri`). Convert a local file to a
+     `data:image/...;base64,...` URI.
+
+   For how many images and how large, see `references.max`, `image_capabilities.size` and the
+   model's page at `https://pc.0g.ai/models/<model-id>`.
+
+4. Send edits synchronously unless the model lists `async_supported: true`. Handle a timeout as for
+   any synchronous paid call (see [Retries and timeouts](#retries-and-timeouts)).
 5. Save the result as in image generation (step 3 above).
 6. The source image goes to the provider; check which trust modes the model offers before sending a
    private photo.
 
 **Transcription.**
 
-- Send the audio file to `POST /audio/transcriptions` as a multipart upload, with a speech-to-text
-  model from the catalog. Use the optional `prompt` field for names and terms the model might
-  mishear.
+- Send the audio file to `POST /audio/transcriptions` as a multipart upload in the field `file`,
+  with a speech-to-text model from the catalog. The optional `language` (an ISO code such as `en`)
+  improves accuracy. `response_format` takes only `json` (the default) or `verbose_json`, for
+  timestamped segments. The endpoint never streams. The whole request is limited to 20 MiB: split or
+  compress a long recording first. Check names and brands in the transcript.
 - Pricing is per second of audio. For a long recording or a batch of files, tell the user the total
   duration and the estimated cost first.
 - Recordings can be sensitive; check which trust modes the model offers.
@@ -198,15 +215,17 @@ them when they differ from the notes below.
 1. Pick a `/v1/models` entry whose `type` is `embedding`. Its `supported_parameters` lists the
    optional fields it takes (`encoding_format`, and `dimensions` only where listed), and
    `context_length` is the most input one request takes. The vector size is on the model's page at
-   `https://pc.0g.ai/models/<model-id>`.
+   `https://pc.0g.ai/models/<model-id>`. A model that doesn't list `dimensions` rejects it with
+   `400`.
 2. Send JSON to `POST /embeddings` with `model` and `input`, adding `encoding_format` or
    `dimensions` only if the model lists them. The endpoint is compatible with the OpenAI Embeddings
    API, so the official OpenAI SDKs' embeddings call works once the base URL and key point at the
-   Router.
+   Router. `input` can be an array of strings, which returns one vector per string. Don't send
+   `stream`.
 3. Pricing is per input token. Before embedding a set of documents, tell the user the estimated
    token count and cost, and wait for their OK.
 4. Use the same model, and the same `dimensions` if set, for indexing and for queries; vectors from
-   different models or sizes can't be compared.
+   different models or sizes can't be compared. Changing either means re-embedding the whole index.
 5. The text goes to the provider; check which trust modes the model offers before embedding private
    documents.
 
@@ -214,7 +233,9 @@ them when they differ from the notes below.
 
 1. Pick a `/v1/models` entry whose `type` is `decisions`, and read its `description`: it says which
    question types the model answers, how much `state` it reads (`context_length`) and what happens
-   to longer input. The request is on the model's page at `https://pc.0g.ai/models/<model-id>`.
+   to longer input: a model can silently truncate it and still answer `200`, so keep `state` short
+   or split it. The request is on the model's page at `https://pc.0g.ai/models/<model-id>`. The
+   endpoint is in beta, so the shape of `questions` and `answers` can still change.
 2. Send JSON to `POST /decisions` with `model`, `state` (the text to judge) and `questions`, an
    object whose keys are your own names for each question. Each question has a `type` and
    `instructions`:
@@ -223,8 +244,9 @@ them when they differ from the notes below.
      for the first.
    - `noul`: no `criteria`; the answer is the probability of yes, from 0 to 1.
 
-   Use other types (`set`, `span`) only where the model's description lists them, and follow its
-   page for their shape.
+   The docs define only these three types; a type the model doesn't know is refused with `422`. Use
+   other types (`set`, `span`) only where the model's description lists them, and follow its page
+   for their shape.
 
 3. The answers come back under `answers.<question name>`, as `choice` (the option's key), `score` or
    `noul`. `score` is a fractional expected level (for example `1.78` on a 0–2 scale), not an index:
@@ -255,15 +277,27 @@ Test:        <request run with the user's OK | not run>
 <!--
 Maintainer notes (not instructions for the agent).
 
-Sources, checked on 2026-10-31: image generation against
-https://docs.0g.ai/developer-hub/building-on-0g/compute-network/router/features/image-generation
-and the `async_supported` field in /v1/models; image editing against
-`image_capabilities.references` in /v1/models and the model pages; transcription against
-https://docs.0g.ai/developer-hub/building-on-0g/compute-network/router/features/audio; embeddings
-against `supported_parameters` and `context_length` in /v1/models and the model pages, since
-docs.0g.ai has no embeddings page; decisions against the model descriptions in /v1/models and the
-model pages, since docs.0g.ai has no decisions page either; video generation and text-to-speech
-against `video_capabilities` and `speech_capabilities` in /v1/models and the model pages.
+Sources, checked on 2026-12-23 (against the docs at pc.0g.ai/docs): image generation
+against https://pc.0g.ai/docs/capabilities/image-generation,
+https://pc.0g.ai/docs/api-reference/images, https://pc.0g.ai/docs/api-reference/image-jobs and the
+`async_supported` field in /v1/models; image editing against the "Edit an image" section of
+https://pc.0g.ai/docs/api-reference/images and `image_capabilities.references` in /v1/models;
+transcription against https://pc.0g.ai/docs/capabilities/speech-to-text and
+https://pc.0g.ai/docs/api-reference/transcriptions; embeddings against
+https://pc.0g.ai/docs/api-reference/embeddings and `supported_parameters` / `context_length` in
+/v1/models; decisions against https://pc.0g.ai/docs/api-reference/decisions and the model
+descriptions in /v1/models. Video generation and text-to-speech were not re-checked on that date:
+they still follow `video_capabilities` and `speech_capabilities` in /v1/models and the model pages
+(checked 2026-10-31).
+
+What the 2026-12-23 check changed: image editing gained the `POST /images/edits` route for
+`image-editing` models (minimax-h3-image-edit was the one in the catalog); async image polling
+needs `provider_address`; a lost synchronous image can be fetched again from
+`GET /images/results/{request_id}`; transcription uses `language`, not `prompt` (the docs list no
+`prompt` field); embeddings and decisions picked up details from their new pages. The decisions page
+documents only `noul`, `choice` and `score`; on 2026-12-23 the description of vela-2.0-9b in
+/v1/models also listed `set` and `span`, which is why the guide keeps them behind the model's
+description.
 
 Example model pages used when this was written (they may be removed; the live catalog is the
 source of truth, so re-check before relying on them):
@@ -281,14 +315,13 @@ invalid key, so no request was billed:
   /v1/messages to its base URL, so the base URL must be https://router-api.0g.ai, without /v1.
   Confirmed by 0gpc itself: `0gpc apply claude --dry-run` (preview only, nothing written) sets
   ANTHROPIC_BASE_URL to https://router-api.0g.ai. The SDK itself was not run.
-- `supported_formats` is a field of the live /v1/models catalog, not of any published docs page.
-  On 2026-11-11, 22 of 100 chat models listed `anthropic` (the others listed only `openai`, or
-  `openai` and `responses`). Whether a model without `anthropic` is rejected on /messages is
-  unverified: it needs a request with a valid key, which was not available. The guide therefore
-  says "prefer" and "don't assume", not "only works if". Confirm with the Router team, then tighten
-  or drop the wording.
+- `supported_formats`: on 2026-11-11, 22 of 100 chat models listed `anthropic` (the others listed
+  only `openai`, or `openai` and `responses`). Whether a model without `anthropic` was rejected on
+  /messages was unverified then, so the guide said "prefer". Re-checked on 2026-12-23 against
+  https://pc.0g.ai/docs/api-reference/messages, which requires a model listing `anthropic` and
+  documents a live `400 model_format_mismatch` for one that doesn't (gpt-5.4-nano); the guide now
+  says so.
 
-Error handling and rate-limit rules follow
-https://docs.0g.ai/developer-hub/building-on-0g/compute-network/router/errors and
-https://docs.0g.ai/developer-hub/building-on-0g/compute-network/router/rate-limits.
+Error handling and rate-limit rules follow https://pc.0g.ai/docs/api-reference/error-codes and
+https://pc.0g.ai/docs/api-reference/limits, checked on 2026-12-23.
 -->
