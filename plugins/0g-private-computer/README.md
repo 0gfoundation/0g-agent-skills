@@ -53,15 +53,17 @@ way to the provider unless the request is encrypted for the provider's enclave, 
 only for some models. The model list marks them `e2ee: required`. If 0G must not be able to read
 your content, ask Claude for one of these models and for code that requires encrypted transit.
 
-These are 0G's published statements; the plugin can't check them. The privacy policy describes this
-more generally; this README follows 0G's technical docs and live model list.
+For a model without `e2ee: required`, 0G's router can read the request, also in Private mode. Where
+the privacy policy's summary differs, rely on the model's `e2ee` value. These are 0G's published
+statements; the plugin can't check them.
 
 According to the [privacy policy](https://pc.0g.ai/privacy), 0G doesn't keep the content of ordinary
 requests on its servers. It keeps usage records such as model, token counts and cost for 90 days,
 and then permanent daily totals. Its logs keep IP addresses and user agents for 7 to 30 days.
-Account data is kept longer; see the policy. Providers follow their own policies. The
-[terms](https://pc.0g.ai/terms) don't allow health records, payment card data or children's data
-without a written agreement.
+Account data is kept longer; see the policy. Some models, such as `0gm-2.0`, store your
+conversations. This summary doesn't cover them, and the plugin doesn't write code for them.
+Providers follow their own policies. The [terms](https://pc.0g.ai/terms) don't allow health records,
+payment card data or children's data without a written agreement.
 
 ## What it doesn't do
 

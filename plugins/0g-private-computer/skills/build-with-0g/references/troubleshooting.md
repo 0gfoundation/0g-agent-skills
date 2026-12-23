@@ -10,10 +10,10 @@ can have only a message, with type `gateway_error`.
 
 | Status | Common `error.code`                                                                          | Meaning and fix                                                                                                                                                                                           |
 | ------ | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `400`  | `invalid_request`, `invalid_provider_header`                                                 | Malformed body or header. Compare the request with the model's catalog entry.                                                                                                                             |
+| `400`  | `invalid_request`, `invalid_provider_header`, `invalid_max_price_usd`                        | Malformed body or header. Compare the request with the model's catalog entry.                                                                                                                             |
 | `400`  | `invalid_trust_mode`                                                                         | The trust mode must be `standard`, `verified` or `private`.                                                                                                                                               |
 | `400`  | `no_provider_within_max_price`                                                               | Every provider is above the price ceiling or lists no price for it. The user decides whether to raise it.                                                                                                 |
-| `400`  | `model_not_capable`, `unsupported_parameter`                                                 | No provider of this model accepts that input or parameter. Remove it or pick another model.                                                                                                               |
+| `400`  | `model_not_capable`, `unsupported_parameter`, `model_format_mismatch`                        | No provider of this model accepts that input, parameter or API format (see `supported_formats`). Change the request or pick another model.                                                                |
 | `400`  | `sealed_request_file_part`                                                                   | Models with `e2ee: required` refuse file attachments. Extract the text and send that. Don't turn encryption off for the user.                                                                             |
 | `401`  | `missing_authorization`, `invalid_api_key`                                                   | See [401](#401).                                                                                                                                                                                          |
 | `402`  | `insufficient_balance_inflight`                                                              | Not an empty balance: requests running in parallel have reserved it. Retry briefly with backoff, run fewer at once, or set `max_tokens` close to what is needed.                                          |
@@ -64,7 +64,8 @@ one, at https://pc.0g.ai/dashboard/api-keys.
 The user can open https://pc.0g.ai/status to see model health over the last 2 hours. You can read
 `is_healthy` for each provider in `/v1/providers?canonical_id=<model id>`.
 
-- **Unhealthy:** the user's code is probably fine. Suggest another model, or waiting.
+- **Unhealthy** (`false`; `null` means unknown): the user's code is probably fine. Suggest another
+  model, or waiting.
 - **Healthy:** look at the request instead. One user's request can still fail on a healthy model.
 
 A model's own statement about which model it is proves nothing. Check the `model` value the code
