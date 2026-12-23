@@ -121,8 +121,8 @@ live.
 Say so plainly instead of improvising, and don't hand-write config as a workaround: Codex; OpenCode
 V2; Windows; Pi or Hermes at project scope; Hermes profiles other than the default; setting the
 trust mode from the CLI; undoing the latest change non-interactively (the user can do this from the
-bare `0gpc` menu in their own terminal). For manual setup docs, point to
-https://docs.0g.ai/developer-hub/building-on-0g/compute-network/router/quickstart.
+bare `0gpc` menu in their own terminal). For manual setup, point to the connection values at
+https://pc.0g.ai/docs/agent-integrations/overview#connection-values.
 
 ## Tool reference
 

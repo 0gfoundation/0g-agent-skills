@@ -52,16 +52,16 @@ for models, prices and trust modes:
 
 Models are served by the 0G Router at `https://router-api.0g.ai/v1`, which is OpenAI-compatible and
 also offers an Anthropic-compatible messages API. The catalog and the model pages are updated before
-the docs at https://docs.0g.ai; when they differ, follow pc.0g.ai.
+the docs at https://pc.0g.ai/docs; when they differ, follow the catalog and the model pages.
 
 Every request runs under a trust mode, set per request with the header `X-0G-Provider-Trust-Mode` or
 by the API key's default:
 
-| Mode               | What it guarantees                                                                                                                                                                                                      | Header value    |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
-| Standard (default) | Routes across the full catalog, including community-hosted channels, for the best price and availability. No privacy or verification guarantee beyond the serving provider's own policy.                                | omit the header |
-| Verified           | Routes only to endpoints with verified provenance, so the model and route that served the request can be proven. Privacy follows the serving provider's policy.                                                         | `verified`      |
-| Private            | Uses supported TEE-backed providers with encrypted routing, hardware isolation and zero data retention for prompt content. Availability depends on the selected model. Routing and billing metadata may remain visible. | `private`       |
+| Mode               | What it guarantees                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Header value    |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| Standard (default) | Routes across the full catalog, including community-hosted channels, for the best price and availability. No privacy or verification guarantee beyond the serving provider's own policy.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | omit the header |
+| Verified           | Routes only to endpoints with verified provenance, so the model and route that served the request can be proven. Privacy follows the serving provider's policy.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `verified`      |
+| Private            | Routes only to TeeML providers: the model runs and signs its response inside a TEE, and those providers commit to discarding prompt content. It does not encrypt the prompt in transit by itself: encrypted transit is a separate requirement, `X-0G-Encrypted-Transit: required`, which refuses a request the gateway didn't seal rather than enabling encryption (the refused prompt has already reached the Router), so test the model with a harmless prompt first. Without encrypted transit the Router can read the prompt. Availability depends on the selected model. Routing and billing metadata may remain visible. See [Private mode](https://pc.0g.ai/docs/privacy/private-mode). | `private`       |
 
 ### List available models
 
@@ -90,17 +90,18 @@ has no `/v1/models` entry; don't offer it as a model.
 Every modality can be called on the Router; only some can be tried in the Playground. This table is
 the one place that says which.
 
-| Modality                     | `type` in `/v1/models`                       | Try without code                                          | Router endpoint                             |
-| ---------------------------- | -------------------------------------------- | --------------------------------------------------------- | ------------------------------------------- |
-| Text                         | `chatbot`                                    | [chat](https://pc.0g.ai/playground/chat)                  | `POST /chat/completions`                    |
-| Image understanding          | `chatbot` with `image` in `input_modalities` | [chat](https://pc.0g.ai/playground/chat), attach an image | `POST /chat/completions` with image content |
-| Image generation and editing | `text-to-image`                              | [image](https://pc.0g.ai/playground/image)                | `POST /images/generations`                  |
-| Video generation             | `video-generation`                           | [video](https://pc.0g.ai/playground/video)                | `POST /videos`                              |
-| Video understanding          | `chatbot` with `video` in `input_modalities` | None: the chat Playground takes images, not video         | See the model's page                        |
-| Transcription                | `speech-to-text`                             | [speech](https://pc.0g.ai/playground/speech)              | `POST /audio/transcriptions`                |
-| Text-to-speech               | `text-to-speech`                             | [speech](https://pc.0g.ai/playground/speech)              | `POST /audio/speech`                        |
-| Embeddings                   | `embedding`                                  | None                                                      | `POST /embeddings`                          |
-| Decisions                    | `decisions`                                  | None                                                      | `POST /decisions`                           |
+| Modality            | `type` in `/v1/models`                                                   | Try without code                                          | Router endpoint                                                           |
+| ------------------- | ------------------------------------------------------------------------ | --------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Text                | `chatbot`                                                                | [chat](https://pc.0g.ai/playground/chat)                  | `POST /chat/completions`                                                  |
+| Image understanding | `chatbot` with `image` in `input_modalities`                             | [chat](https://pc.0g.ai/playground/chat), attach an image | `POST /chat/completions` with image content                               |
+| Image generation    | `text-to-image`                                                          | [image](https://pc.0g.ai/playground/image)                | `POST /images/generations`                                                |
+| Image editing       | `image-editing`, or `text-to-image` with `image_capabilities.references` | [image](https://pc.0g.ai/playground/image)                | `POST /images/edits`, or `POST /images/generations` with reference images |
+| Video generation    | `video-generation`                                                       | [video](https://pc.0g.ai/playground/video)                | `POST /videos`                                                            |
+| Video understanding | `chatbot` with `video` in `input_modalities`                             | None: the chat Playground takes images, not video         | See the model's page                                                      |
+| Transcription       | `speech-to-text`                                                         | [speech](https://pc.0g.ai/playground/speech)              | `POST /audio/transcriptions`                                              |
+| Text-to-speech      | `text-to-speech`                                                         | [speech](https://pc.0g.ai/playground/speech)              | `POST /audio/speech`                                                      |
+| Embeddings          | `embedding`                                                              | None                                                      | `POST /embeddings`                                                        |
+| Decisions           | `decisions`                                                              | None                                                      | `POST /decisions`                                                         |
 
 Endpoints are relative to the Router's base URL; the [Build flow](references/build.md) has how to
 call each. Decision models answer typed questions about a text with probabilities instead of writing
@@ -113,14 +114,15 @@ Listing calls are free; if one times out, retry it up to twice before concluding
 
 Quote prices in US dollars from `pricing_usd`, the way https://pc.0g.ai/models shows them. For
 `chatbot`, `embedding` and `decisions`, `prompt` and `completion` are per token: multiply by
-1,000,000 and say per 1M tokens (`0.00000008` is $0.08 per 1M tokens). `image` is per image. For
-`speech-to-text`, `prompt` is per second of audio; for `text-to-speech`, it is per character, so say
-per 1M characters. Video models price each `variants` row in its own `unit`; quote it with that
-unit. `pricing` holds the same prices in neuron (1e18 neuron is 1 0G); give a 0G figure only when
-the user asks for one, never as the headline. Multiply by the expected input and output to estimate
-cost. Present models the way https://pc.0g.ai/models does: per modality, with name, id, price,
-context and whether a TEE-attested provider serves it, then recommend one and link its Playground
-page if the modality has one.
+1,000,000 and say per 1M tokens (`0.00000008` is $0.08 per 1M tokens). `image` is per image; an
+image model without `image` is billed by the tokens in its `usage` at `prompt` and `completion`, so
+its cost per image isn't known in advance. For `speech-to-text`, `prompt` is per second of audio;
+for `text-to-speech`, it is per character, so say per 1M characters. Video models price each
+`variants` row in its own `unit`; quote it with that unit. `pricing` holds the same prices in neuron
+(1e18 neuron is 1 0G); give a 0G figure only when the user asks for one, never as the headline.
+Multiply by the expected input and output to estimate cost. Present models the way
+https://pc.0g.ai/models does: per modality, with name, id, price, context and whether a TEE-attested
+provider serves it, then recommend one and link its Playground page if the modality has one.
 
 ## Ground rules
 
@@ -260,9 +262,9 @@ Near misses:
 - "Get the text from this video": if the user wants the spoken words, it is speech, and the audio
   has to be extracted first (ask before installing a tool for that). Otherwise it is video
   understanding.
-- "Edit this image" is image editing, not image generation from scratch: it needs a model whose
-  `/v1/models` entry has `image_capabilities.references`. If none does, say so instead of generating
-  a new image.
+- "Edit this image" is image editing, not image generation from scratch: it needs an `image-editing`
+  model, or a `text-to-image` model whose `/v1/models` entry has `image_capabilities.references`. If
+  neither exists, say so instead of generating a new image.
 - "Read this aloud" is text-to-speech, served by `text-to-speech` models. A transcription
   (`speech-to-text`) model can't do it.
 - "Semantic search" or "RAG over my docs": building the index and embedding each query is
@@ -362,7 +364,7 @@ the code reads your key from the environment; it asks before any request that co
 | Chat                | "add a streaming chat endpoint with 0G PC in Private mode"          | Picks a model with you            | [chat](https://pc.0g.ai/playground/chat)     |
 | Vision              | "extract the totals from these screenshots with 0G PC"              | Picks a vision model              | [chat](https://pc.0g.ai/playground/chat)     |
 | Image generation    | "generate a 1024x1024 hero image with 0G PC"                        | Shows the per-image price         | [image](https://pc.0g.ai/playground/image)   |
-| Image editing       | "replace the background of photo.jpg with white using 0G PC"        | Shows the per-image price         | [image](https://pc.0g.ai/playground/image)   |
+| Image editing       | "replace the background of photo.jpg with white using 0G PC"        | Shows the price from the catalog  | [image](https://pc.0g.ai/playground/image)   |
 | Video generation    | "turn hero.png into a 5-second clip with 0G PC"                     | Shows duration and estimated cost | [video](https://pc.0g.ai/playground/video)   |
 | Video understanding | "summarize what happens in demo.mp4 with 0G PC"                     | Picks a model that accepts video  | none                                         |
 | Transcription       | "transcribe meeting.mp3 with 0G PC"                                 | Picks a speech-to-text model      | [speech](https://pc.0g.ai/playground/speech) |
