@@ -109,6 +109,12 @@ npx skills add 0gfoundation/0g-agent-skills/skills/private-computer/0g-private-c
 After installing, just ask in plain words (for example "connect Claude Code to 0G PC"), or type
 `/0g-private-computer` in Claude Code. Restart the tool after installing.
 
+### Claude plugin
+
+[`plugins/0g-private-computer`](plugins/0g-private-computer/README.md) is a separate, smaller plugin
+for Claude. It covers building with the API, model and price questions, and errors. It doesn't
+generate media, connect coding tools or handle payments; use the skill above for those.
+
 ### Run your coding agent on 0G models
 
 Works with Claude Code, OpenCode V1, Pi and Hermes Agent through the
@@ -387,6 +393,9 @@ agent-skills-0g/
 │               ├── connect.md           # Connect a coding tool through 0gpc
 │               ├── build.md             # Call the Router from app code
 │               └── troubleshooting.md
+│
+├── plugins/                         # Self-contained Claude plugins
+│   └── 0g-private-computer/         # Trimmed Private Computer plugin; own README and LICENSE
 │
 ├── examples/                        # 4 runnable example projects
 │   ├── file-vault/                  # Storage: upload, download, verify
