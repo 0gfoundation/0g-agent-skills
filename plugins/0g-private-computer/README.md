@@ -11,7 +11,7 @@ serves models from many providers. Claude can:
 
 ## Try it
 
-Mention 0G in your request:
+Say in your request that you want to use 0G's models:
 
 - "Which 0G models accept images and run in Private mode, and what do they cost?"
 - "Add a streaming chat endpoint to this Express app with 0G Private Computer, in Private mode."
@@ -53,7 +53,8 @@ way to the provider unless the request is encrypted for the provider's enclave, 
 only for some models. The model list marks them `e2ee: required`. If 0G must not be able to read
 your content, ask Claude for one of these models and for code that requires encrypted transit.
 
-These are 0G's published statements; the plugin can't check them.
+These are 0G's published statements; the plugin can't check them. The privacy policy describes this
+more generally; this README follows 0G's technical docs and live model list.
 
 According to the [privacy policy](https://pc.0g.ai/privacy), 0G doesn't keep the content of ordinary
 requests on its servers. It keeps usage records such as model, token counts and cost for 90 days,
@@ -72,7 +73,7 @@ without a written agreement.
 
 ## Troubleshooting
 
-- **Claude doesn't use the plugin:** mention "0G" in your request, or run
+- **Claude doesn't use the plugin:** mention "0G Private Computer" in your request, or run
   `/0g-private-computer:build-with-0g` in Claude Code.
 - **Claude can't load the model list:** its environment may block `router-api.0g.ai`. Allow that
   host, or open [pc.0g.ai/models](https://pc.0g.ai/models) yourself.
@@ -80,8 +81,9 @@ without a written agreement.
 - **`402`:** usually, your balance is too low. Check it on
   [pc.0g.ai](https://pc.0g.ai/dashboard/overview). It can also mean that requests running in
   parallel have reserved it.
-- **`503`:** no provider is available for that model and trust mode. See
-  [model status](https://pc.0g.ai/status), or choose another model.
+- **`503`:** usually, no provider is available for that model and trust mode. See
+  [model status](https://pc.0g.ai/status), or choose another model. It can also be a short billing
+  fault, so check the error code first.
 
 For anything else, paste the error (never the key) and ask Claude.
 

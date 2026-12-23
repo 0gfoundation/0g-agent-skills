@@ -15,7 +15,8 @@ the code to the user.
 3. **Write the code** in the project's language, with the client it already uses. Keep the change
    small.
 4. **Hand over.** Tell the user which setting must hold their key, the command to run, and the
-   estimated cost. For a batch, give the count and the total. They can see actual usage at
+   estimated cost, worked out from the [provider prices](../SKILL.md#provider-prices) and not from
+   `/v1/models`. For a batch, give the count and the total. They can see actual usage at
    https://pc.0g.ai/dashboard/overview.
 
 | Task                                             | Catalog type                               | Endpoint                     |
@@ -37,9 +38,8 @@ the code to the user.
 - Turn off automatic retries. OpenAI SDKs resend after a timeout by default, but a request that
   timed out may still have run and been billed. See [Troubleshooting](troubleshooting.md#retries).
 - Optional price ceiling for chat, in USD per 1M tokens: `X-0G-Provider-Max-Price-Usd-Prompt` and
-  `X-0G-Provider-Max-Price-Usd-Completion`. It isn't a hard cap: for models with
-  `pricing_usd.tiered_pricing` only the lowest tier is checked, so long prompts can cost more. Use
-  the matching tier in estimates.
+  `X-0G-Provider-Max-Price-Usd-Completion`. It isn't a hard cap: only a provider's lowest price tier
+  is checked, so long prompts can cost more.
 
 TypeScript with the `openai` package, for a project that already uses it. `apiKey` comes from the
 app's own configuration:
@@ -76,6 +76,9 @@ export async function* streamChat(client: OpenAI, model: string, prompt: string)
 ## Chat and tool calling
 
 - Stream (`stream: true`) anything a person watches, and long outputs.
+- Treat text streamed from an `e2ee: required` model as unverified until the stream ends normally:
+  0G checks the provider's signature after the last chunk, and a failure arrives as an error event
+  after the text. If you parse any stream by hand, handle `error` events.
 - Send only optional fields listed in the model's `supported_parameters`.
 - Reasoning models can send `reasoning_content` before the answer. Keep it apart from the answer.
   Some put it inside `content` as `<think>…</think>` instead; the model's description says so.
