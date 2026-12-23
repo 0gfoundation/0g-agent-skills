@@ -81,7 +81,7 @@ curl -s https://router-api.0g.ai/v1/models | jq -r '.data[]
   | select(.memory_capabilities == null and .memory_pricing_usd == null)
   | select(.id + " " + (.name // "") + " " + (.description // "") | test("abliterat|uncensor"; "i") | not)
   | [.id, .type, (.context_length // "-"), .pricing_usd.prompt, .pricing_usd.completion,
-     (.verifiability // "-"), "e2ee=" + (.e2ee // "-"), (.architecture.input_modalities | join("+"))] | @tsv'
+     (.verifiability // "-"), "e2ee=\(.e2ee // "-")", ((.architecture.input_modalities // []) | join("+"))] | @tsv'
 ```
 
 Without `jq`, apply the same filter another way. If you can't reach the network, ask the user to
@@ -116,9 +116,11 @@ and output, the price for writing to a prompt cache, and any discount.
 ```bash
 curl -s https://router-api.0g.ai/v1/providers | jq -r '.data[]
   | select(.canonical_id | IN("<model id>", "<another model id>")) | . as $p
-  | (.pricing_usd.tiered_pricing // [.pricing_usd + {max_input_tokens: 0}])[]
+  | (if (.pricing_usd.tiered_pricing | length) > 0 then .pricing_usd.tiered_pricing
+     else [(.pricing_usd // {}) + {max_input_tokens: 0}] end)[]
   | [$p.canonical_id, $p.provider_name, $p.trust_mode, "healthy=\($p.is_healthy)", .max_input_tokens, .prompt, .completion,
-     "cache_write=\($p.pricing_usd.cache_write // "-")", "discount=\($p.promotion | if . then {ends_at, list_pricing_usd} else "-" end)"] | @tsv'
+     "cache_write=\($p.pricing_usd.cache_write // "-")",
+     "discount=\($p.promotion | if . then {limited, percent_off, ends_at, list_pricing_usd} else "-" end)"] | @tsv'
 ```
 
 - **Choose the tier** by the length of one prompt, not of the whole batch: the first line of that
@@ -127,10 +129,11 @@ curl -s https://router-api.0g.ai/v1/providers | jq -r '.data[]
 - **If providers differ**, in price or in where a tier starts, give the range from the cheapest to
   the most expensive provider that meets the user's trust mode and isn't `healthy=false`. The app
   can be routed to any of them.
-- **Discounts** are already included in these prices. `discount` shows when one stops (`ends_at`)
-  and the full price (`list_pricing_usd`). Give both prices, and use the full price for usage after
-  that date. If `ends_at` is missing or null, say that the price is discounted and that the end date
-  is unknown, so it may not last, and give the cost at both prices.
+- **Discounts** are already included in these prices. `discount` shows the size (`percent_off`),
+  when it stops (`ends_at`), the full price (`list_pricing_usd`) and the catalog's `limited` flag.
+  Give both prices, and use the full price for usage after that date. If `ends_at` is missing or
+  null, say that the price is discounted and that the end date is unknown, so it may not last, and
+  give the cost at both prices. Don't read more into `limited` than that it is set.
 - **Prompt caching** can change the cost: input written to a cache can cost more than the input
   price. `cache_write` is listed for the lowest tier only. Say so if the estimate leaves caching
   out.
