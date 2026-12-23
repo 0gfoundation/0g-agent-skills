@@ -6,9 +6,8 @@ description:
   decisions endpoints to an app or script; look up its live models, USD prices and trust modes
   (Standard, Verified, Private); and diagnose its errors. Use only when the user names 0G, 0G
   Private Computer, pc.0g.ai or router-api.0g.ai, or when the code in question already calls
-  router-api.0g.ai. Also use it when the user asks to connect Claude Code or another coding tool to
-  0G, or to generate images, video or audio with 0G. It covers neither, and says what to tell the
-  user.
+  router-api.0g.ai. Does not cover connecting Claude Code or another coding tool to 0G models,
+  generating or editing images, video or audio, payments, or other 0G products.
 ---
 
 # Build with 0G Private Computer
@@ -25,15 +24,19 @@ the API with it.
 
 ## Not covered
 
-Say in one or two sentences that this plugin doesn't cover it, and offer what is covered if it
-helps. Don't improvise a workaround, and don't claim that 0G itself can't do it: the user can check
-on https://pc.0g.ai.
+If another installed skill or tool covers the request, use that: this section limits only this
+plugin. Otherwise say in one or two sentences that this plugin doesn't cover it, and offer what is
+covered if it helps. Don't improvise a workaround, and don't claim that 0G itself can't do it: the
+user can check on https://pc.0g.ai.
 
 - **Generating or editing images, video or audio**, including reading text aloud.
 - **Running a coding tool on 0G models**, such as connecting Claude Code to 0G. Don't edit the
   tool's settings or environment for this.
 - **Payments and account funding.** The user does this on pc.0g.ai. Quote prices in US dollars only.
 - **Training models**, and any 0G product other than this API.
+- **Models marked `mature`, or modified to refuse less** (`modified_by`, or a name or description
+  such as "uncensored" or "abliterated"). Don't list them, recommend them or write code for them,
+  even when the user names one. Offer another model.
 
 ## Rules
 
@@ -66,33 +69,40 @@ The model list is large, so filter it. This keeps the four types this skill cove
 ```bash
 curl -s https://router-api.0g.ai/v1/models | jq -r '.data[]
   | select(.type | IN("chatbot", "embedding", "decisions", "speech-to-text"))
-  | select(.mature != true and .task != "image_to_svg")
+  | select(.mature != true and .modified_by == null and .task != "image_to_svg")
+  | select(.id + " " + (.description // "") | test("abliterat|uncensor"; "i") | not)
   | [.id, .type, (.context_length // "-"), .pricing_usd.prompt, .pricing_usd.completion,
-     (.verifiability // "-"), (.architecture.input_modalities | join("+"))] | @tsv'
+     (.verifiability // "-"), "e2ee=" + (.e2ee // "-"), (.architecture.input_modalities | join("+"))] | @tsv'
 ```
 
 Without `jq`, apply the same filter another way. If you can't reach the network, ask the user to
 open https://pc.0g.ai/models and tell you what they see; don't answer from memory.
 
-- **Leave other types out** of every list and recommendation; they generate or edit media. Also
-  leave out models marked `mature` and models described as uncensored or modified to refuse less.
+- **Leave other types out** of every list and recommendation; they generate or edit media.
 - **Capabilities:** `architecture.input_modalities` contains `image` or `video` when a chat model
   accepts them; `supported_parameters` contains `tools` when it supports tool calling.
 - **Prices:** `pricing_usd` values are USD per token, so multiply by 1,000,000 and quote "per 1M
   tokens". For `speech-to-text`, `prompt` is USD per second of audio. Providers of one model can
-  charge differently, so call the catalog price a "from" price. Ignore the `pricing` field.
+  charge differently, so call the catalog price a "from" price. If `pricing_usd.tiered_pricing` is
+  set, long prompts cost more than the listed price. Ignore the `pricing` field.
+- **Request size:** the whole body must stay under 20 MiB, or under 10 MiB for models with
+  `e2ee: required`. The gateway applies these limits first, so ignore higher values in the catalog's
+  `request_limits` (such as 24 MiB for audio), but respect lower ones. Base64 adds about a third to
+  a file's size.
 - **Answering:** show a short table with id, context, price and modes, recommend one with a reason,
-  and link `https://pc.0g.ai/models/<model id>` for the user to open.
+  and link `https://pc.0g.ai/models/<model id>` for the user to open. For confidential data or
+  Private mode, also show `e2ee` and say what it means (see
+  [below](#can-0g-itself-read-the-content)).
 
 ## Trust modes
 
-The mode limits which providers may serve a request, and so who can read its content.
+The mode limits which providers may serve a request, and so who can read its content there.
 
-| Mode               | Header value | Served by                                                   | Who can read the content                                                                   |
-| ------------------ | ------------ | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| Standard (default) | none         | Any provider, including resellers and independent operators | Depends on the provider: possibly its operator or the model company                        |
-| Verified           | `verified`   | Attested providers only                                     | The model company, when the request is relayed to one; no one when the model runs in a TEE |
-| Private            | `private`    | Providers running the model in a TEE (hardware enclave)     | According to 0G's privacy policy, neither 0G nor the provider's operator                   |
+| Mode               | Header value | Served by                                                   | Who can read the content at the provider                                                           |
+| ------------------ | ------------ | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Standard (default) | none         | Any provider, including resellers and independent operators | Possibly the provider's operator, the model company or, for some models, 0G itself                 |
+| Verified           | `verified`   | Attested providers only                                     | The model company, when the request is relayed to one (`TeeTLS`); otherwise as for Private         |
+| Private            | `private`    | Providers running the model in a TEE (hardware enclave)     | Not the provider's operator. 0G's Router is a [separate question](#can-0g-itself-read-the-content) |
 
 - Set it per request with the header `X-0G-Provider-Trust-Mode`, or pin it on the key at
   https://pc.0g.ai/dashboard/api-keys. A pin can't be lowered by code.
@@ -103,9 +113,29 @@ The mode limits which providers may serve a request, and so who can read its con
   only. Before writing code for one model, confirm with the `trust_mode` in its `/v1/providers`
   rows. A model with a Private provider can also have Standard ones, so without the header or a
   pinned key the request may go to either.
-- `e2ee: required` in the catalog needs no encryption code in the app: 0G's published examples call
-  those models with an ordinary client, and its gateway does the encryption.
 - Recommend `private` for personal or confidential data. 0G's terms don't allow health records,
   payment card data or children's data without a written agreement, in any mode.
-- These are 0G's published guarantees. Report them as such; don't promise more, and point to
+- These are 0G's published statements. Report them as such; don't promise more, and point to
   https://pc.0g.ai/privacy for details.
+
+### Can 0G itself read the content?
+
+This depends on the model's `e2ee` value, not on the trust mode:
+
+- **`none`:** 0G's Router receives the request in plaintext, **even in Private mode**.
+- **`required`:** 0G's gateway, which runs in a TEE, encrypts the request for the provider's TEE, so
+  the Router can't read it. An ordinary client works; the app needs no encryption code. This applies
+  to chat, embeddings and decisions, but not to `/v1/responses`.
+
+Never say that 0G can't read Private content without this condition. The privacy policy says so in
+general terms; 0G's technical docs and the catalog are more specific, so go by them.
+
+If 0G must not be able to read the content:
+
+1. Pick a model with `e2ee: required` first.
+2. Send `X-0G-Encrypted-Transit: required` together with the `private` header. If no provider can
+   take an encrypted request, it fails with `503` instead of going out in plaintext.
+3. Have the user test with harmless text, and check that the response header
+   `X-0G-Encrypted-Transit-Status` says `encrypted`. The request header doesn't make a model support
+   encryption: on one that doesn't, the request is refused with `403`, but the Router has already
+   received it in plaintext.

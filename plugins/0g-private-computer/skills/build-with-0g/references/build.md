@@ -8,8 +8,10 @@ the code to the user.
 1. **Pick the task** in the table below. If the user's words fit two tasks, ask one question.
 2. **Pick the model and trust mode.** List candidates from the
    [live catalog](../SKILL.md#live-catalog), recommend one, and wait for the user to confirm before
-   writing code. If they already named a model, check that it exists and supports the task and the
-   mode.
+   writing code. If they already named a model, check that it exists, isn't one of the models
+   [not covered](../SKILL.md#not-covered), and supports the task and the mode. Then read its full
+   catalog entry, including `description`, for facts about its request format, limits and billing.
+   They override the general examples below. For example, some OCR models want no text part.
 3. **Write the code** in the project's language, with the client it already uses. Keep the change
    small.
 4. **Hand over.** Tell the user which setting must hold their key, the command to run, and the
@@ -35,7 +37,9 @@ the code to the user.
 - Turn off automatic retries. OpenAI SDKs resend after a timeout by default, but a request that
   timed out may still have run and been billed. See [Troubleshooting](troubleshooting.md#retries).
 - Optional price ceiling for chat, in USD per 1M tokens: `X-0G-Provider-Max-Price-Usd-Prompt` and
-  `X-0G-Provider-Max-Price-Usd-Completion`.
+  `X-0G-Provider-Max-Price-Usd-Completion`. It isn't a hard cap: for models with
+  `pricing_usd.tiered_pricing` only the lowest tier is checked, so long prompts can cost more. Use
+  the matching tier in estimates.
 
 TypeScript with the `openai` package, for a project that already uses it. `apiKey` comes from the
 app's own configuration:
@@ -74,6 +78,7 @@ export async function* streamChat(client: OpenAI, model: string, prompt: string)
 - Stream (`stream: true`) anything a person watches, and long outputs.
 - Send only optional fields listed in the model's `supported_parameters`.
 - Reasoning models can send `reasoning_content` before the answer. Keep it apart from the answer.
+  Some put it inside `content` as `<think>…</think>` instead; the model's description says so.
 - Tools use the OpenAI `tools` and `tool_calls` format. A model without `tools` in
   `supported_parameters` answers `400`. Tool arguments are model output: validate them before
   acting, and have the app ask its user before anything irreversible.
@@ -91,23 +96,23 @@ Send an OpenAI-style content array:
 
 - Prefer base64. `input_capabilities.image` says whether a model also accepts a `url`, and a size
   limit if it has one; even then, links can fail with some providers.
-- The whole request body has a size limit: see `request_limits` at the top level of `/v1/models`, in
-  bytes. Base64 adds about a third to the file size.
+- The [request size limit](../SKILL.md#live-catalog) covers all images together, after base64.
 
 ## Video as input
 
 - `input_capabilities.video.accepts` lists `base64`, `url` or both, and the same request size limit
   applies, so only short clips fit as base64.
-- **The exact content format isn't published.** Many OpenAI-compatible APIs take
-  `{ "type": "video_url", "video_url": { "url": "..." } }`, but this isn't confirmed for 0G. Tell
-  the user so, and have them try one short clip before you build further. If it fails with `400`,
-  suggest asking support@pc.0g.ai for the format instead of guessing again.
+- 0G's docs name a `video_url` content part but give no example. The usual form is
+  `{ "type": "video_url", "video_url": { "url": "..." } }`. Tell the user this is unconfirmed, and
+  have them try one short clip before you build further. If it fails with `400`, suggest asking
+  support@pc.0g.ai for the format instead of guessing again.
 
 ## Speech to text
 
 - Multipart form with `file` and `model`. Set `language` (such as `zh`) when the audio isn't in the
   model's default language, shown in `default_parameters`.
-- The file must fit the `audio/transcriptions` limit in `request_limits`. Split longer recordings.
+- The upload must fit the [request size limit](../SKILL.md#live-catalog): 20 MiB, not the 24 MiB
+  that `request_limits` shows. Split larger recordings.
 - `response_format` accepts `json` (default) or `verbose_json`. `text`, `srt` and `vtt` are refused,
   and so is streaming.
 - Price is per second of audio: estimate from the total duration.
@@ -149,7 +154,29 @@ user wants an explanation, use chat.
 
 - `choice` picks one option, `score` gives a position on an ordered scale, and `noul` gives the
   probability of yes. The model's description says which types it answers.
-- Answers come back keyed by question name. Have the user print one response before you write code
-  that depends on its exact fields.
+- Read each answer from the field named after its type. The other fields can be ignored:
+
+```json
+{
+  "answers": {
+    "department": {
+      "type": "choice",
+      "choice": "billing",
+      "probabilities": { "billing": 0.94, "technical": 0.06 }
+    },
+    "urgency": {
+      "type": "score",
+      "score": 1.16,
+      "probabilities": { "0": 0.03, "1": 0.78, "2": 0.19 }
+    },
+    "churn_risk": { "type": "noul", "noul": 0.08 }
+  }
+}
+```
+
+- `score` is a weighted average of the levels, counted from 0. Round it before using it as an index
+  into `criteria`.
+- The endpoint is in beta, so these shapes can change: check the fields before using them. Don't
+  send `stream`.
 - Text beyond `context_length` can be cut off without an error. Split long text.
 - OpenAI SDKs have no call for this. Send a plain HTTP `POST`.

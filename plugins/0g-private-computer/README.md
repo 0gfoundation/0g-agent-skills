@@ -20,10 +20,11 @@ Mention 0G in your request:
 
 ## Before you start
 
-Asking about models needs no account. To run the code Claude writes, sign in at
-[pc.0g.ai](https://pc.0g.ai), create a key under [API keys](https://pc.0g.ai/dashboard/api-keys),
-and store it where your app reads its secrets. Requests your app makes are paid from your 0G Private
-Computer balance.
+Asking about models needs no account. The service is for people aged 18 or older. To run the code
+Claude writes, sign in at [pc.0g.ai](https://pc.0g.ai), create a key under
+[API keys](https://pc.0g.ai/dashboard/api-keys), and store it where your app reads its secrets. Your
+account is identified by a digital wallet: you connect your own, or a social login creates one for
+you. Requests your app makes are paid from your 0G Private Computer balance.
 
 **Keep the key out of the chat.** The plugin tells Claude never to ask for it, read it or print it.
 
@@ -32,26 +33,34 @@ Computer balance.
 The plugin contains only instructions, in Markdown. It has no MCP server, hooks, scripts or
 dependencies, and it collects nothing itself.
 
-| Who                       | What happens                                                                                                                                           | Host               |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------ |
-| Claude, while helping you | Fetches the public model and provider lists (for example with `curl`). No key, no cost, and none of your content is sent.                              | `router-api.0g.ai` |
-| Your app, when you run it | Sends your key and the content of your requests: prompts, images, video, audio or text. 0G passes the content to the provider that serves the request. | `router-api.0g.ai` |
+| Who                       | What happens                                                                                                                                                                       | Host               |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| Claude, while helping you | Fetches the public model and provider lists (for example with `curl`). No key, no cost, and none of your content is sent.                                                          | `router-api.0g.ai` |
+| Your app, when you run it | Sends your key and the content of your requests: prompts, images, video, audio or text. 0G passes the content, and your app's user agent, to the provider that serves the request. | `router-api.0g.ai` |
 
 Claude writes the code and estimates the cost. You run it.
 
 **Who can read what your app sends** depends on the trust mode:
 
-- **Standard**, the default, can use any provider. Its operator or the model company may be able to
-  read your content.
+- **Standard**, the default, can use any provider. The provider's operator, the model company or,
+  for some models, 0G itself may be able to read your content.
 - **Verified** uses attested providers. The model company can read content that is relayed to it.
-- **Private** uses only providers that run the model inside a hardware enclave. 0G's privacy policy
-  says neither 0G nor the provider's operator can read it.
+- **Private** uses only providers that run the model inside a hardware enclave (TEE), so the
+  provider's operator can't read your content.
+
+**0G itself is a separate question, even in Private mode.** 0G's router can read a request on its
+way to the provider unless the request is encrypted for the provider's enclave, and 0G does that
+only for some models. The model list marks them `e2ee: required`. If 0G must not be able to read
+your content, ask Claude for one of these models and for code that requires encrypted transit.
+
+These are 0G's published statements; the plugin can't check them.
 
 According to the [privacy policy](https://pc.0g.ai/privacy), 0G doesn't keep the content of ordinary
 requests on its servers. It keeps usage records such as model, token counts and cost for 90 days,
-and then as daily totals. Its logs keep IP addresses and user agents for 7 to 30 days. Providers
-follow their own policies. The [terms](https://pc.0g.ai/terms) don't allow health records, payment
-card data or children's data without a written agreement.
+and then permanent daily totals. Its logs keep IP addresses and user agents for 7 to 30 days.
+Account data is kept longer; see the policy. Providers follow their own policies. The
+[terms](https://pc.0g.ai/terms) don't allow health records, payment card data or children's data
+without a written agreement.
 
 ## What it doesn't do
 
@@ -68,7 +77,9 @@ card data or children's data without a written agreement.
 - **Claude can't load the model list:** its environment may block `router-api.0g.ai`. Allow that
   host, or open [pc.0g.ai/models](https://pc.0g.ai/models) yourself.
 - **`401`:** your app isn't sending a valid key. Check the setting name and that your app loads it.
-- **`402`:** your balance is used up. Check it on [pc.0g.ai](https://pc.0g.ai/dashboard/overview).
+- **`402`:** usually, your balance is too low. Check it on
+  [pc.0g.ai](https://pc.0g.ai/dashboard/overview). It can also mean that requests running in
+  parallel have reserved it.
 - **`503`:** no provider is available for that model and trust mode. See
   [model status](https://pc.0g.ai/status), or choose another model.
 
