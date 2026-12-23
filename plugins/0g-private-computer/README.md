@@ -18,6 +18,20 @@ Say in your request that you want to use 0G's models:
 - "Write a script that transcribes meeting.mp3 with 0G, and estimate the cost."
 - "My app gets a 401 from router-api.0g.ai. What should I check?"
 
+## Install
+
+The plugin isn't listed in Anthropic's plugin directory or in a marketplace yet. To try it in Claude
+Code now, load it from a clone of this repository:
+
+```bash
+git clone https://github.com/0gfoundation/0g-agent-skills.git
+cd 0g-agent-skills
+claude --plugin-dir ./plugins/0g-private-computer
+```
+
+`--plugin-dir` loads the plugin for that session only. This section will give the install command
+once the plugin is listed.
+
 ## Before you start
 
 Asking about models needs no account. The service is for people aged 18 or older. To run the code

@@ -115,6 +115,10 @@ After installing, just ask in plain words (for example "connect Claude Code to 0
 for Claude. It covers building with the API, model and price questions, and errors. It doesn't
 generate media, connect coding tools or handle payments; use the skill above for those.
 
+It is being prepared for Anthropic's plugin directory and isn't listed there yet. To try it now,
+start Claude Code from a clone of this repository with
+`claude --plugin-dir ./plugins/0g-private-computer`.
+
 ### Run your coding agent on 0G models
 
 Works with Claude Code, OpenCode V1, Pi and Hermes Agent through the
