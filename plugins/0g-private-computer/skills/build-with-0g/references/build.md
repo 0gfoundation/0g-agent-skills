@@ -58,10 +58,11 @@ export function createClient(apiKey: string) {
   });
 }
 
-// Yields text as it arrives. The text is UNVERIFIED until the loop ends without throwing: for
-// `e2ee: required` models, 0G checks the provider's signature after the last chunk, and the SDK
-// throws a failure only after the text. Show chunks as provisional; store or act on the answer
-// only once the generator has finished normally.
+// Yields text as it arrives. The text is UNVERIFIED until the loop ends without throwing. Some
+// failures arrive only after text has been yielded: a failed signature check on `e2ee: required`
+// models (0G checks it after the last chunk), and an answer cut off (`length`) or a stream that
+// broke. Show chunks as provisional, discard them or mark them invalid if the loop throws, and
+// store or act on the answer only once the generator has finished normally.
 export async function* streamChatUnverified(client: OpenAI, model: string, prompt: string) {
   const stream = await client.chat.completions.create({
     model,
@@ -82,11 +83,12 @@ export async function* streamChatUnverified(client: OpenAI, model: string, promp
 }
 ```
 
-**Anthropic format.** Prefer `POST /messages` for a model whose catalog entry lists `anthropic` in
-`supported_formats`. For a model that doesn't, don't assume `/messages` works, and don't claim it is
-blocked: use `POST /chat/completions`, or ask the user before trying. Anthropic SDKs add
-`/v1/messages` themselves, so their base URL is `https://router-api.0g.ai`, without `/v1`. The key
-can go in `x-api-key` (what Anthropic SDKs send) or in `Authorization: Bearer`.
+**Anthropic format.** Use `POST /messages` only when the client or SDK speaks that format, and
+prefer a model whose catalog entry lists `anthropic` in `supported_formats`. For a model that
+doesn't, don't assume `/messages` works, and don't claim it is blocked: use
+`POST /chat/completions`, or ask the user before trying. Anthropic SDKs add `/v1/messages`
+themselves, so their base URL is `https://router-api.0g.ai`, without `/v1`. The key can go in
+`x-api-key` (what Anthropic SDKs send) or in `Authorization: Bearer`.
 
 ## Chat and tool calling
 
@@ -95,9 +97,9 @@ can go in `x-api-key` (what Anthropic SDKs send) or in `Authorization: Bearer`.
   means the stream broke. Don't show or store either as a complete answer.
 - Treat text streamed from an `e2ee: required` model as unverified until the stream ends normally:
   0G checks the provider's signature after the last chunk, and a failure arrives as an error event
-  after the text. `streamChatUnverified` above yields such text: show it as provisional, and store
-  or act on it only after the loop ends without throwing. If you parse any stream by hand, handle
-  `error` events.
+  after the text. `streamChatUnverified` above yields such text: show it as provisional, discard it
+  or mark it invalid if the loop throws, and store or act on it only after the loop ends without
+  throwing. If you parse any stream by hand, handle `error` events.
 - Send only optional fields listed in the model's `supported_parameters`.
 - Reasoning models can send `reasoning_content` before the answer. Keep it apart from the answer.
   Some put it inside `content` as `<think>…</think>` instead; the model's description says so.
