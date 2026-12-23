@@ -116,8 +116,8 @@ them when they differ from the notes below.
    `image_capabilities` gives `max_n` and the supported sizes.
    - `true`: submit to `POST /async/images/generations` (it answers `202` with `jobId` and
      `provider_address`), then poll `GET /async/jobs/{jobId}?provider_address=<provider_address>`
-     until `status` is `completed` or `failed`. Wait as long as the `Retry-After` header says; if it
-     is missing, wait 2 to 3 seconds between polls. The images are in `data.data[]`.
+     until `status` is `completed` or `failed`, every 2 to 3 seconds. The images are in
+     `data.data[]`.
    - `false`: send the request to `POST /images/generations` and wait for the response. Generation
      can take tens of seconds, so set a long client timeout, and turn off the SDK's automatic
      retries: each retry that succeeds is another billed image. An HTTP `200` can still carry an
