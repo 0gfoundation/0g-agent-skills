@@ -116,8 +116,9 @@ for Claude. It covers building with the API, model and price questions, and erro
 generate media, connect coding tools or handle payments; use the skill above for those.
 
 It is being prepared for Anthropic's plugin directory and isn't listed there yet. To try it now,
-start Claude Code from a clone of this repository with
-`claude --plugin-dir ./plugins/0g-private-computer`.
+clone this repository and start Claude Code from your own project with
+`claude --plugin-dir <path to the clone>/plugins/0g-private-computer`; see the plugin's
+[Install](plugins/0g-private-computer/README.md#install) section.
 
 ### Run your coding agent on 0G models
 

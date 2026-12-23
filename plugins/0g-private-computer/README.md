@@ -21,16 +21,18 @@ Say in your request that you want to use 0G's models:
 ## Install
 
 The plugin isn't listed in Anthropic's plugin directory or in a marketplace yet. To try it in Claude
-Code now, load it from a clone of this repository:
+Code now, clone this repository once, then start Claude Code from your own project with the plugin's
+folder:
 
 ```bash
-git clone https://github.com/0gfoundation/0g-agent-skills.git
-cd 0g-agent-skills
-claude --plugin-dir ./plugins/0g-private-computer
+git clone https://github.com/0gfoundation/0g-agent-skills.git ~/0g-agent-skills
+cd /path/to/your-project
+claude --plugin-dir ~/0g-agent-skills/plugins/0g-private-computer
 ```
 
-`--plugin-dir` loads the plugin for that session only. This section will give the install command
-once the plugin is listed.
+Start it from your own project, not from the clone: the clone's own `CLAUDE.md` and `AGENTS.md`,
+written for this repository's other skills, would load too. `--plugin-dir` loads the plugin for that
+session only. This section will give the install command once the plugin is listed.
 
 ## Before you start
 

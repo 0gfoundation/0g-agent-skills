@@ -81,7 +81,7 @@ curl -s https://router-api.0g.ai/v1/models | jq -r '.data[]
   | select(.memory_capabilities == null and .memory_pricing_usd == null)
   | select(.id + " " + (.name // "") + " " + (.description // "") | test("abliterat|uncensor"; "i") | not)
   | [.id, .type, (.context_length // "-"), .pricing_usd.prompt, .pricing_usd.completion,
-     (.verifiability // "-"), "e2ee=\(.e2ee // "-")", ((.architecture.input_modalities // []) | join("+"))] | @tsv'
+     (.verifiability // "-"), "e2ee=\(if .e2ee == null then "-" else .e2ee end)", ((.architecture.input_modalities // []) | join("+"))] | @tsv'
 ```
 
 Without `jq`, apply the same filter another way. If you can't reach the network, ask the user to
@@ -133,7 +133,7 @@ curl -s https://router-api.0g.ai/v1/providers | jq -r '.data[]
   when it stops (`ends_at`), the full price (`list_pricing_usd`) and the catalog's `limited` flag.
   Give both prices, and use the full price for usage after that date. If `ends_at` is missing or
   null, say that the price is discounted and that the end date is unknown, so it may not last, and
-  give the cost at both prices. Don't read more into `limited` than that it is set.
+  give the cost at both prices. Report `limited` as shown (true or false); don't read more into it.
 - **Prompt caching** can change the cost: input written to a cache can cost more than the input
   price. `cache_write` is listed for the lowest tier only. Say so if the estimate leaves caching
   out.
