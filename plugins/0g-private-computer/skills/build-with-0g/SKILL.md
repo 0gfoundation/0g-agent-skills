@@ -26,10 +26,14 @@ the API with it.
 
 ## Not covered
 
-This section limits only this plugin. If another installed skill or tool does the request **with
-0G**, use that. Otherwise say in one or two sentences that this plugin doesn't cover it, and offer
-what is covered if it helps. Don't improvise a workaround, and don't claim that 0G itself can't do
-it: the user can check on https://pc.0g.ai.
+This section limits only this plugin. If another installed skill is made for the request with 0G,
+such as a 0G skill that generates images, use that. Otherwise say in one or two sentences that this
+plugin doesn't cover it, offer what is covered if it helps, and stop. Don't claim that 0G itself
+can't do it.
+
+Don't improvise a workaround. In particular, unless the user asks you to, don't open pc.0g.ai or any
+other site in a browser, take screenshots, or ask the user to sign in so that you can do it there.
+Give the link https://pc.0g.ai for them to open themselves.
 
 When the user asked for 0G, never switch to another provider on their behalf, such as a built-in
 image tool. If such a tool is available, you may say that it exists and isn't 0G, and ask whether
