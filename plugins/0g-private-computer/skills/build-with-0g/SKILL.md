@@ -91,7 +91,8 @@ curl -s https://router-api.0g.ai/v1/models | jq -r '.data[]
   | select(.memory_capabilities == null and .memory_pricing_usd == null)
   | select(.id + " " + (.name // "") + " " + (.description // "") | test("abliterat|uncensor"; "i") | not)
   | [.id, .type, (.context_length // "-"), .pricing_usd.prompt, .pricing_usd.completion,
-     (.verifiability // "-"), "e2ee=\(if .e2ee == null then "-" else .e2ee end)", ((.architecture.input_modalities // []) | join("+"))] | @tsv'
+     (.verifiability // "-"), "e2ee=\(if .e2ee == null then "-" else .e2ee end)", ((.architecture.input_modalities // []) | join("+")),
+     "discount=\(.promotion | if . then {percent_off, ends_at, list_pricing_usd} else "-" end)"] | @tsv'
 ```
 
 Without `jq`, apply the same filter another way. If you can't reach the network, ask the user to
@@ -104,6 +105,9 @@ open https://pc.0g.ai/models and tell you what they see; don't answer from memor
   tokens". For `speech-to-text`, `prompt` is USD per second of audio. Providers of one model can
   charge differently, and many charge more for long prompts, so call the price in `/v1/models` a
   "from" price. Ignore the `pricing` field.
+- **Discounts:** a model with a `discount` value is on promotion, and its `pricing_usd` is already
+  the discounted price. Whenever you quote its price, also give the full price from
+  `list_pricing_usd`, and say when the discount ends (`ends_at`) or that the end date is unknown.
 - **Before any cost estimate**, and before quoting or comparing prices for prompts that may exceed
   30,000 tokens, look up the [provider prices](#provider-prices) of every model involved, and read
   its `description` for billing notes. Reasoning tokens are billed as output, so count them.
