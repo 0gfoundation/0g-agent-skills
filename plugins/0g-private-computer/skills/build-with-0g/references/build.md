@@ -83,12 +83,11 @@ export async function* streamChatUnverified(client: OpenAI, model: string, promp
 }
 ```
 
-**Anthropic format.** Use `POST /messages` only when the client or SDK speaks that format, and
-prefer a model whose catalog entry lists `anthropic` in `supported_formats`. For a model that
-doesn't, don't assume `/messages` works, and don't claim it is blocked: use
-`POST /chat/completions`, or ask the user before trying. Anthropic SDKs add `/v1/messages`
-themselves, so their base URL is `https://router-api.0g.ai`, without `/v1`. The key can go in
-`x-api-key` (what Anthropic SDKs send) or in `Authorization: Bearer`.
+**Anthropic format.** Use `POST /messages` only when the client or SDK speaks that format, and only
+with a model whose catalog entry lists `anthropic` in `supported_formats`. Any other model is
+refused with `400 model_format_mismatch`; use `POST /chat/completions` for it. Anthropic SDKs add
+`/v1/messages` themselves, so their base URL is `https://router-api.0g.ai`, without `/v1`. The key
+can go in `x-api-key` (what Anthropic SDKs send) or in `Authorization: Bearer`.
 
 ## Chat and tool calling
 
