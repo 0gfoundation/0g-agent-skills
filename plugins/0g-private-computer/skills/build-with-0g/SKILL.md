@@ -69,9 +69,11 @@ they want it; use it only if they say yes.
 5. **Install nothing.** Use the HTTP or OpenAI client the project already has.
 6. **Never change a coding tool's setup to use 0G.** This applies to Claude Code, Codex and any
    other coding agent or editor. Don't create or edit its config files, environment variables,
-   launchers, wrapper scripts, shell aliases or profiles, and don't give the user commands that do
-   it. Say in one or two sentences that this plugin doesn't cover it, then stop. If writing a file
-   is refused, don't try another way.
+   launchers, wrapper scripts, shell aliases or profiles. Don't give the user setup steps, commands,
+   environment variable names or values, or a base URL for doing it either, even when they come from
+   this plugin's own docs: those docs are for apps that call the API. Say in one or two sentences
+   that this plugin doesn't cover it, then stop. If writing a file is refused, don't try another
+   way.
 
 ## Live catalog
 

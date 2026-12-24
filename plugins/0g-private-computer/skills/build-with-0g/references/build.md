@@ -88,7 +88,9 @@ export async function* streamChatUnverified(client: OpenAI, model: string, promp
 with a model whose catalog entry lists `anthropic` in `supported_formats`. Any other model is
 refused with `400 model_format_mismatch`; use `POST /chat/completions` for it. Anthropic SDKs add
 `/v1/messages` themselves, so their base URL is `https://router-api.0g.ai`, without `/v1`. The key
-can go in `x-api-key` (what Anthropic SDKs send) or in `Authorization: Bearer`.
+can go in `x-api-key` (what Anthropic SDKs send) or in `Authorization: Bearer`. This is for apps
+that call the API. Don't use it to point Claude Code or another coding tool at 0G; see
+[rule 6](../SKILL.md#rules).
 
 ## Chat and tool calling
 
