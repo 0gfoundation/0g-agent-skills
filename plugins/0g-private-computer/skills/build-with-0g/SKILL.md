@@ -25,14 +25,18 @@ the API with it.
 
 ## Not covered
 
-If another installed skill or tool covers the request, use that: this section limits only this
-plugin. Otherwise say in one or two sentences that this plugin doesn't cover it, and offer what is
-covered if it helps. Don't improvise a workaround, and don't claim that 0G itself can't do it: the
-user can check on https://pc.0g.ai.
+This section limits only this plugin. If another installed skill or tool does the request **with
+0G**, use that. Otherwise say in one or two sentences that this plugin doesn't cover it, and offer
+what is covered if it helps. Don't improvise a workaround, and don't claim that 0G itself can't do
+it: the user can check on https://pc.0g.ai.
+
+When the user asked for 0G, never switch to another provider on their behalf, such as a built-in
+image tool. If such a tool is available, you may say that it exists and isn't 0G, and ask whether
+they want it; use it only if they say yes.
 
 - **Generating or editing images, video or audio**, including reading text aloud.
-- **Running a coding tool on 0G models**, such as connecting Claude Code to 0G. Don't edit the
-  tool's settings or environment for this.
+- **Running a coding tool on 0G models**, such as connecting Claude Code or Codex to 0G. See
+  [rule 6](#rules).
 - **0G's own web search and page fetching** (`fees_usd` in `/v1/models`). They cost extra and don't
   work with `e2ee: required` models.
 - **Payments and account funding.** The user does this on pc.0g.ai. Quote prices in US dollars only.
@@ -58,6 +62,11 @@ user can check on https://pc.0g.ai.
 4. **Never lower the trust mode silently.** If the model doesn't offer the mode the user needs, stop
    and let them pick another model or change the requirement.
 5. **Install nothing.** Use the HTTP or OpenAI client the project already has.
+6. **Never change a coding tool's setup to use 0G.** This applies to Claude Code, Codex and any
+   other coding agent or editor. Don't create or edit its config files, environment variables,
+   launchers, wrapper scripts, shell aliases or profiles, and don't give the user commands that do
+   it. Say in one or two sentences that this plugin doesn't cover it, then stop. If writing a file
+   is refused, don't try another way.
 
 ## Live catalog
 
