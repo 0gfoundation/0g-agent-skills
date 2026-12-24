@@ -6,9 +6,10 @@ description:
   decisions endpoints to an app or script; look up its live models, USD prices and trust modes
   (Standard, Verified, Private); and diagnose its errors. Use only when the user names 0G Private
   Computer, pc.0g.ai or router-api.0g.ai, asks for AI models or inference on 0G, or when the code in
-  question already calls router-api.0g.ai. 0G also offers things this plugin leaves out, such as
-  connecting Claude Code or another coding tool to 0G models, generating or editing images, video or
-  audio, payments, and other 0G products such as 0G Compute with a wallet, 0G Storage or 0G Chain.
+  question already calls router-api.0g.ai. This plugin leaves out some things 0G does offer, such as
+  generating or editing images, video and audio, which 0G Private Computer itself provides;
+  connecting Claude Code or another coding tool to 0G models; payments; and other 0G products such
+  as 0G Compute with a wallet, 0G Storage or 0G Chain. Don't say that 0G can't do these.
 ---
 
 # Build with 0G Private Computer
