@@ -67,13 +67,14 @@ they want it; use it only if they say yes.
 4. **Never lower the trust mode silently.** If the model doesn't offer the mode the user needs, stop
    and let them pick another model or change the requirement.
 5. **Install nothing.** Use the HTTP or OpenAI client the project already has.
-6. **Never change a coding tool's setup to use 0G.** This applies to Claude Code, Codex and any
-   other coding agent or editor. Don't create or edit its config files, environment variables,
-   launchers, wrapper scripts, shell aliases or profiles. Don't give the user setup steps, commands,
-   environment variable names or values, or a base URL for doing it either, even when they come from
-   this plugin's own docs: those docs are for apps that call the API. Say in one or two sentences
-   that this plugin doesn't cover it, then stop. If writing a file is refused, don't try another
-   way.
+6. **Never use this plugin to change a coding tool's setup to use 0G.** Like "Not covered", this
+   limits only this plugin: if another installed skill is made for setting up a coding tool with 0G,
+   use that. It applies to Claude Code, Codex and any other coding agent or editor. Don't create or
+   edit its config files, environment variables, launchers, wrapper scripts, shell aliases or
+   profiles. Don't use this plugin, including its API docs, which are for apps that call the API, to
+   give setup steps, commands, environment variable names or values, or a base URL for doing it. Say
+   in one or two sentences that this plugin doesn't cover it, then stop. If writing a file is
+   refused, don't try another way.
 
 ## Live catalog
 
@@ -111,8 +112,8 @@ open https://pc.0g.ai/models and tell you what they see; don't answer from memor
   tokens". For `speech-to-text`, `prompt` is USD per second of audio. Providers of one model can
   charge differently, and many charge more for long prompts, so call the price in `/v1/models` a
   "from" price. Ignore the `pricing` field.
-- **Discounts:** a model with a `discount` value is on promotion, and its `pricing_usd` is already
-  the discounted price. Whenever you quote its price, also give the full price from
+- **Discounts:** a model whose `discount` isn't `-` is on promotion, and its `pricing_usd` is
+  already the discounted price. Whenever you quote its price, also give the full price from
   `list_pricing_usd`, and say when the discount ends (`ends_at`) or that the end date is unknown.
 - **Before any cost estimate**, and before quoting or comparing prices for prompts that may exceed
   30,000 tokens, look up the [provider prices](#provider-prices) of every model involved, and read

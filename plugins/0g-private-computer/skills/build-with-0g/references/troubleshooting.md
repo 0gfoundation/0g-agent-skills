@@ -54,9 +54,10 @@ Check these in the code, without looking at the key's value:
 1. The key travels in the header the client uses, with the base URL that client expects:
    - OpenAI clients and plain HTTP: `Authorization: Bearer <key>`, base URL
      `https://router-api.0g.ai/v1`.
-   - Anthropic SDKs: `x-api-key` (what they send) or `Authorization: Bearer`, base URL
+   - Apps using Anthropic SDKs: `x-api-key` (what they send) or `Authorization: Bearer`, base URL
      `https://router-api.0g.ai` without `/v1`, because the SDK adds `/v1/messages` itself. Don't add
-     `/v1` to fix a `401`: a doubled `/v1` gives `404`.
+     `/v1` to fix a `401`: a doubled `/v1` gives `404`. This is for apps that call the API, not for
+     setting up a coding tool (see [rule 6](../SKILL.md#rules)).
 2. The setting name in the code matches the one the user filled in, and the app loads that file or
    secret store in the environment where it fails.
 3. No other credential overrides it, such as a different key already set for the same SDK.
