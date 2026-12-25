@@ -6,9 +6,10 @@ description:
   decisions endpoints to an app or script; look up its live models, USD prices and trust modes
   (Standard, Verified, Private); and diagnose its errors. Use only when the user names 0G Private
   Computer, pc.0g.ai or router-api.0g.ai, asks for AI models or inference on 0G, or when the code in
-  question already calls router-api.0g.ai. 0G also offers things this plugin leaves out, such as
-  connecting Claude Code or another coding tool to 0G models, generating or editing images, video or
-  audio, payments, and other 0G products such as 0G Compute with a wallet, 0G Storage or 0G Chain.
+  question already calls router-api.0g.ai. This plugin leaves out some things 0G does offer, such as
+  generating or editing images, video and audio, which 0G Private Computer itself provides;
+  connecting Claude Code or another coding tool to 0G models; payments; and other 0G products such
+  as 0G Compute with a wallet, 0G Storage or 0G Chain. Don't say that 0G can't do these.
 ---
 
 # Build with 0G Private Computer
@@ -25,14 +26,22 @@ the API with it.
 
 ## Not covered
 
-If another installed skill or tool covers the request, use that: this section limits only this
-plugin. Otherwise say in one or two sentences that this plugin doesn't cover it, and offer what is
-covered if it helps. Don't improvise a workaround, and don't claim that 0G itself can't do it: the
-user can check on https://pc.0g.ai.
+This section limits only this plugin. If another installed skill is made for the request with 0G,
+such as a 0G skill that generates images, use that. Otherwise say in one or two sentences that this
+plugin doesn't cover it, offer what is covered if it helps, and stop. Don't claim that 0G itself
+can't do it.
+
+Don't improvise a workaround. In particular, unless the user asks you to, don't open pc.0g.ai or any
+other site in a browser, take screenshots, or ask the user to sign in so that you can do it there.
+Give the link https://pc.0g.ai for them to open themselves.
+
+When the user asked for 0G, never switch to another provider on their behalf, such as a built-in
+image tool. If such a tool is available, you may say that it exists and isn't 0G, and ask whether
+they want it; use it only if they say yes.
 
 - **Generating or editing images, video or audio**, including reading text aloud.
-- **Running a coding tool on 0G models**, such as connecting Claude Code to 0G. Don't edit the
-  tool's settings or environment for this.
+- **Running a coding tool on 0G models**, such as connecting Claude Code or Codex to 0G. See
+  [rule 6](#rules).
 - **0G's own web search and page fetching** (`fees_usd` in `/v1/models`). They cost extra and don't
   work with `e2ee: required` models.
 - **Payments and account funding.** The user does this on pc.0g.ai. Quote prices in US dollars only.
@@ -58,6 +67,14 @@ user can check on https://pc.0g.ai.
 4. **Never lower the trust mode silently.** If the model doesn't offer the mode the user needs, stop
    and let them pick another model or change the requirement.
 5. **Install nothing.** Use the HTTP or OpenAI client the project already has.
+6. **Never use this plugin to change a coding tool's setup to use 0G.** Like "Not covered", this
+   limits only this plugin: if another installed skill is made for setting up a coding tool with 0G,
+   use that. It applies to Claude Code, Codex and any other coding agent or editor. Don't create or
+   edit its config files, environment variables, launchers, wrapper scripts, shell aliases or
+   profiles. Don't use this plugin, including its API docs, which are for apps that call the API, to
+   give setup steps, commands, environment variable names or values, or a base URL for doing it. Say
+   in one or two sentences that this plugin doesn't cover it, then stop. If writing a file is
+   refused, don't try another way.
 
 ## Live catalog
 
@@ -81,7 +98,8 @@ curl -s https://router-api.0g.ai/v1/models | jq -r '.data[]
   | select(.memory_capabilities == null and .memory_pricing_usd == null)
   | select(.id + " " + (.name // "") + " " + (.description // "") | test("abliterat|uncensor"; "i") | not)
   | [.id, .type, (.context_length // "-"), .pricing_usd.prompt, .pricing_usd.completion,
-     (.verifiability // "-"), "e2ee=\(if .e2ee == null then "-" else .e2ee end)", ((.architecture.input_modalities // []) | join("+"))] | @tsv'
+     (.verifiability // "-"), "e2ee=\(if .e2ee == null then "-" else .e2ee end)", ((.architecture.input_modalities // []) | join("+")),
+     "discount=\(.promotion | if . then {percent_off, ends_at, list_pricing_usd} else "-" end)"] | @tsv'
 ```
 
 Without `jq`, apply the same filter another way. If you can't reach the network, ask the user to
@@ -94,6 +112,9 @@ open https://pc.0g.ai/models and tell you what they see; don't answer from memor
   tokens". For `speech-to-text`, `prompt` is USD per second of audio. Providers of one model can
   charge differently, and many charge more for long prompts, so call the price in `/v1/models` a
   "from" price. Ignore the `pricing` field.
+- **Discounts:** a model whose `discount` isn't `-` is on promotion, and its `pricing_usd` is
+  already the discounted price. Whenever you quote its price, also give the full price from
+  `list_pricing_usd`, and say when the discount ends (`ends_at`) or that the end date is unknown.
 - **Before any cost estimate**, and before quoting or comparing prices for prompts that may exceed
   30,000 tokens, look up the [provider prices](#provider-prices) of every model involved, and read
   its `description` for billing notes. Reasoning tokens are billed as output, so count them.

@@ -17,9 +17,10 @@ the code to the user.
 3. **Write the code** in the project's language, with the client it already uses. Keep the change
    small.
 4. **Hand over.** Tell the user which setting must hold their key, the command to run, and the
-   estimated cost, worked out from the [provider prices](../SKILL.md#provider-prices) and not from
-   `/v1/models`. For a batch, give the count and the total. They can see actual usage at
-   https://pc.0g.ai/dashboard/overview.
+   estimated cost in US dollars, worked out from the [provider prices](../SKILL.md#provider-prices)
+   and not from `/v1/models`. Unit prices alone aren't an estimate: give a figure for one run, and
+   say how many input and output tokens you assumed. For a batch, give the count and the total. They
+   can see actual usage at https://pc.0g.ai/dashboard/overview.
 
 | Task                                             | Catalog type                               | Endpoint                     |
 | ------------------------------------------------ | ------------------------------------------ | ---------------------------- |
@@ -87,7 +88,9 @@ export async function* streamChatUnverified(client: OpenAI, model: string, promp
 with a model whose catalog entry lists `anthropic` in `supported_formats`. Any other model is
 refused with `400 model_format_mismatch`; use `POST /chat/completions` for it. Anthropic SDKs add
 `/v1/messages` themselves, so their base URL is `https://router-api.0g.ai`, without `/v1`. The key
-can go in `x-api-key` (what Anthropic SDKs send) or in `Authorization: Bearer`.
+can go in `x-api-key` (what Anthropic SDKs send) or in `Authorization: Bearer`. This is for apps
+that call the API. Don't use it to point Claude Code or another coding tool at 0G; see
+[rule 6](../SKILL.md#rules).
 
 ## Chat and tool calling
 
