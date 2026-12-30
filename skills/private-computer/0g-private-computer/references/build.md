@@ -7,12 +7,19 @@ models through the Router.
 ## Setup
 
 - **Key:** the user creates it at https://pc.0g.ai/dashboard/api-keys and sets it as an environment
-  variable themselves. Your code reads the variable; you never see the value. Make sure `.env` files
-  are in `.gitignore`.
+  variable themselves, usually `ZG_API_KEY`. Your code reads the variable; you never see the value.
+  Make sure `.env` files are in `.gitignore`.
 - **Endpoint:** base URL `https://router-api.0g.ai/v1`, auth `Authorization: Bearer <key>`. If the
   client appends `/v1` itself, don't add it twice. The official OpenAI SDKs work once the base URL
   and key point at the Router. For the Anthropic-compatible messages API, see the
-  [endpoint table](#endpoints-by-modality).
+  [endpoint table](#endpoints-by-modality). A first working request:
+  [Quickstart](https://pc.0g.ai/docs/quickstart.md); moving existing OpenAI code:
+  [Migrate from OpenAI](https://pc.0g.ai/docs/migrate-from-openai.md).
+- **Balance:** requests are paid from the Router balance, which the user funds on pc.0g.ai, never
+  you. New accounts are in USD and add funds by card; a 0G account deposits 0G from a wallet
+  instead, and those deposits are one-way and nonrefundable, so say so first. Steps and minimums:
+  [Fund your account](https://pc.0g.ai/docs/fund-your-account.md). Funds in Compute Direct don't pay
+  for Router calls.
 - **Model:** list the candidates for the modality as in
   [List available models](../SKILL.md#list-available-models) and confirm one with the user before
   you write any code or files (they can compare candidates first in the Playground page for that
@@ -25,7 +32,26 @@ models through the Router.
   `tee_attested` is a hint, so check the model's page before relying on a mode. If the user needs
   Private (or Verified) and the model's page doesn't list that mode, stop: say so, and let the user
   pick another model or change the requirement. Never fall back to Standard on your own, and never
-  send the data anyway.
+  send the data anyway. What each mode guarantees:
+  [Trust modes](https://pc.0g.ai/docs/concepts/trust-modes.md).
+  - The key's mode is a floor: the header can match or strengthen it. A weaker header gets
+    `403 trust_mode_mismatch`; send the key's mode or a stronger one, or let the user change the key
+    on pc.0g.ai.
+  - `503 no_provider_for_trust_mode`: no healthy route for this model meets the mode. Pick another
+    model that lists the mode, or retry later, and keep the header.
+- **Encrypted transit (optional):** separate from the trust mode. Test the model with a harmless
+  prompt first and look for `X-0G-Encrypted-Transit-Status: encrypted` in the response. Only then
+  send `X-0G-Encrypted-Transit: required`, which refuses unsealed requests rather than sealing them:
+  a `403 encrypted_transit_mismatch` means the Router already received that prompt in plaintext (no
+  provider did), so tell the user. See
+  [Private mode](https://pc.0g.ai/docs/privacy/private-mode.md).
+- **Check a response (optional):** on an unsealed request to a route that signs responses, send
+  `verify_tee: true` and read `x_0g_trace.tee_verified`. `true` means the signer check passed, not
+  that the signed content matches what you received; treat `false` as untrusted; a missing field
+  means no verdict. For sealed requests the gateway checks the signature and `tee_verified` is
+  omitted; on a stream, treat the text as unverified until the stream ends normally. How to check
+  independently: [Verify a response](https://pc.0g.ai/docs/privacy/verify-a-response.md) and
+  [Verification and TEE](https://pc.0g.ai/docs/concepts/verification-and-tee.md).
 - **Provider (optional):** to pin one, list the model's providers as in
   [List available models](../SKILL.md#list-available-models) and send
   `X-0G-Provider-Address: <address>` from the row you pick. Billing still comes from the Router
@@ -173,37 +199,59 @@ them when they differ from the notes below.
 1. Pick a `text-to-speech` model and read its `speech_capabilities` in `/v1/models`, or open its
    page at `https://pc.0g.ai/models/<model-id>`. They list the voices (`voice` takes a voice id),
    the output formats, the `speed` range, any extra controls such as `emotion`, `pitch` or `volume`,
-   and how much text one request takes.
-2. Pricing is per input character. Tell the user the character count and the estimated cost, and
-   wait for their OK. If the text is longer than one request takes, split it into several requests
-   and say so when you quote the cost.
+   and `max_input_bytes`, the most text one request takes, counted in UTF-8 bytes. A top-level field
+   the model doesn't list is a `400`.
+2. Pricing is per input character; a model with `speech_capabilities.ideograph_weight` counts each
+   CJK ideograph as that many characters. Tell the user the character count and the estimated cost,
+   and wait for their OK. If the text is longer than one request takes, split it into several
+   requests and say so when you quote the cost; don't retry a `400` with the same text.
 3. Send JSON to `POST /audio/speech` with `model`, `input`, `voice` and optionally `response_format`
-   and `speed`. The response is the audio file itself; write it to a file path the user agreed on.
+   and `speed`. On success the response is the audio file itself; write it to a file path the user
+   agreed on. Errors come back as JSON instead, so check the status and `Content-Type` before saving
+   (with `Expect: 100-continue`, a size error can even arrive with HTTP 200).
+4. On a 0G account, a model whose providers publish no 0G price answers `501 og_not_supported`; pick
+   another model or use a USD account. Details:
+   [Speech](https://pc.0g.ai/docs/api-reference/speech.md) and
+   [Text to speech](https://pc.0g.ai/docs/capabilities/text-to-speech.md).
 
 **Video generation.**
 
 1. Pick a `video-generation` model and read its `video_capabilities` in `/v1/models`, or open its
-   page at `https://pc.0g.ai/models/<model-id>`. They list the duration range, the resolution tiers
-   it is priced at, and the model's own options and reference inputs.
-2. Video is the most expensive modality. Pricing can be per second of output or per vendor-reported
-   tokens, and reference videos or extra reference images can change the rate. Tell the user the
-   duration, resolution and estimated cost, and wait for their OK.
-3. Submit once with `POST /videos`. `model`, `prompt` and `seconds` are required. The model's own
-   options, such as `resolution`, go under `metadata`; reference media (a first frame for
-   image-to-video, reference images, video or audio) go in `metadata.content`, in the form the
-   model's page shows. The resolution tiers on the page are billing tiers, not a `size` to send.
-4. Keep the `id` from the response exactly as returned. Poll `GET /videos/{id}` every 3 to 5 seconds
-   until `status` is `completed`; generation takes minutes. A failed job still answers 200, with
-   `status: "failed"`. The poll reports what was actually rendered; use it, not the submit response,
-   when you report duration and resolution to the user.
+   page at `https://pc.0g.ai/models/<model-id>`. `controls` lists each option with the path it goes
+   to (for example `metadata.resolution`, `seconds`) and its allowed values; `slots` lists the
+   reference media it takes (first frame, last frame, reference images, video or audio). First or
+   last frames and other reference media can't be mixed in one request, and the whole request is
+   capped at 24 MiB.
+2. Video is the most expensive modality. Pricing can be per second of output or per video token, and
+   reference videos or extra reference images can change the rate. Tell the user the duration,
+   resolution and estimated cost, and wait for their OK. Before the job starts the Router reserves
+   the most the clip could cost: if the balance can't cover that plus the user's unfinished video
+   and 3D jobs, submission fails with `402` (`pay_insufficient_spendable` or `pay_no_balance` on a
+   USD account, `insufficient_balance` on a 0G account) and nothing is generated or charged. The
+   user adds funds or waits for running jobs, or asks for fewer seconds or a lower resolution.
+3. Submit once with `POST /videos`. `model` and `prompt` are required, and so is `seconds` unless
+   the model offers automatic length for a reference video. Put the model's options at the path its
+   control names, mostly under `metadata`; reference media go in `metadata.content`, in the form the
+   model's page shows. `size` takes a resolution tier name or a pixel size such as `1280x720`, which
+   sets the aspect ratio and, on some models, the resolution and so the price; `metadata.resolution`
+   and `metadata.ratio` take priority over it. A tier the model doesn't list is `400`.
+4. Keep the `id` from the response exactly as returned; if it is lost, `GET /videos` lists the
+   user's jobs. Poll `GET /videos/{id}` every 3 to 5 seconds until `status` is `completed`;
+   generation takes minutes. A failed job still answers 200, with `status: "failed"`. The poll
+   reports what was actually rendered in `seconds` and `size`; use it, not the submit response, when
+   you report duration and resolution to the user.
 5. Download with `GET /videos/{id}/content` and save the bytes to a file path the user agreed on.
    `409` means not ready yet and `429` means too many downloads at once (both: retry), `424` means
-   the job failed and has no output. Download it once the job completes.
+   the job failed and has no output. Extra files the request asked for, such as the last frame, are
+   listed at `GET /videos/{id}/artifacts`. The job is charged when a poll first reports completion
+   or a file is first downloaded.
 6. If your client times out, keep polling the same `id`; don't submit again. A `429` with
    `video_jobs_in_flight_limit` on submit means the account already has the maximum number of
    unfinished jobs; wait for earlier ones to finish.
 7. Video models often run through official vendor APIs. Tell the user if Private isn't among the
-   model's trust modes, and follow the Trust mode rule in [Setup](#setup).
+   model's trust modes, and follow the Trust mode rule in [Setup](#setup). Details:
+   [Video generation](https://pc.0g.ai/docs/api-reference/videos.md) and
+   [Video jobs](https://pc.0g.ai/docs/api-reference/video-jobs.md).
 
 **Video understanding.**
 
@@ -278,17 +326,31 @@ Test:        <request run with the user's OK | not run>
 Maintainer notes (not instructions for the agent).
 
 Sources, checked on 2026-12-23 (against the docs at pc.0g.ai/docs): image generation
-against https://pc.0g.ai/docs/capabilities/image-generation,
-https://pc.0g.ai/docs/api-reference/images, https://pc.0g.ai/docs/api-reference/image-jobs and the
+against https://pc.0g.ai/docs/capabilities/image-generation.md,
+https://pc.0g.ai/docs/api-reference/images.md, https://pc.0g.ai/docs/api-reference/image-jobs.md and the
 `async_supported` field in /v1/models; image editing against the "Edit an image" section of
-https://pc.0g.ai/docs/api-reference/images and `image_capabilities.references` in /v1/models;
-transcription against https://pc.0g.ai/docs/capabilities/speech-to-text and
-https://pc.0g.ai/docs/api-reference/transcriptions; embeddings against
-https://pc.0g.ai/docs/api-reference/embeddings and `supported_parameters` / `context_length` in
-/v1/models; decisions against https://pc.0g.ai/docs/api-reference/decisions and the model
-descriptions in /v1/models. Video generation and text-to-speech were not re-checked on that date:
-they still follow `video_capabilities` and `speech_capabilities` in /v1/models and the model pages
-(checked 2026-10-31).
+https://pc.0g.ai/docs/api-reference/images.md and `image_capabilities.references` in /v1/models;
+transcription against https://pc.0g.ai/docs/capabilities/speech-to-text.md and
+https://pc.0g.ai/docs/api-reference/transcriptions.md; embeddings against
+https://pc.0g.ai/docs/api-reference/embeddings.md and `supported_parameters` / `context_length` in
+/v1/models; decisions against https://pc.0g.ai/docs/api-reference/decisions.md and the model
+descriptions in /v1/models.
+
+Sources, checked on 2026-12-30: video generation against
+https://pc.0g.ai/docs/api-reference/videos.md and https://pc.0g.ai/docs/api-reference/video-jobs.md;
+text-to-speech against https://pc.0g.ai/docs/api-reference/speech.md and
+https://pc.0g.ai/docs/capabilities/text-to-speech.md. These two had last been checked on 2026-10-31,
+against `video_capabilities`, `speech_capabilities` and the model pages.
+
+What the 2026-12-30 check changed: video `size` is accepted (a tier name or a pixel size that sets
+the aspect ratio, and on some models the resolution); the guide had said tiers were billing tiers,
+not a `size` to send. `seconds` may be omitted when the model offers automatic length for a
+reference video. Added: controls go at the path each one names, frames and reference media can't be
+mixed, the 24 MiB request cap, the `402` reservation check before a job starts (nothing charged),
+`GET /videos` to recover a lost id, `/artifacts` for extra files, and when a job is charged. For
+text-to-speech: `max_input_bytes` counts UTF-8 bytes, `ideograph_weight` for CJK text, unknown
+top-level fields are `400`, errors are JSON (check status and `Content-Type` before saving), and
+`501 og_not_supported` on 0G accounts.
 
 What the 2026-12-23 check changed: image editing gained the `POST /images/edits` route for
 `image-editing` models (minimax-h3-image-edit was the one in the catalog); async image polling
@@ -318,10 +380,10 @@ invalid key, so no request was billed:
 - `supported_formats`: on 2026-11-11, 22 of 100 chat models listed `anthropic` (the others listed
   only `openai`, or `openai` and `responses`). Whether a model without `anthropic` was rejected on
   /messages was unverified then, so the guide said "prefer". Re-checked on 2026-12-23 against
-  https://pc.0g.ai/docs/api-reference/messages, which requires a model listing `anthropic` and
+  https://pc.0g.ai/docs/api-reference/messages.md, which requires a model listing `anthropic` and
   documents a live `400 model_format_mismatch` for one that doesn't (gpt-5.4-nano); the guide now
   says so.
 
-Error handling and rate-limit rules follow https://pc.0g.ai/docs/api-reference/error-codes and
-https://pc.0g.ai/docs/api-reference/limits, checked on 2026-12-23.
+Error handling and rate-limit rules follow https://pc.0g.ai/docs/api-reference/error-codes.md and
+https://pc.0g.ai/docs/api-reference/limits.md, checked on 2026-12-23.
 -->

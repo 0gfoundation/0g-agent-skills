@@ -52,16 +52,17 @@ for models, prices and trust modes:
 
 Models are served by the 0G Router at `https://router-api.0g.ai/v1`, which is OpenAI-compatible and
 also offers an Anthropic-compatible messages API. The catalog and the model pages are updated before
-the docs at https://pc.0g.ai/docs; when they differ, follow the catalog and the model pages.
+the docs; when they differ, follow the catalog and the model pages.
 
-Every request runs under a trust mode, set per request with the header `X-0G-Provider-Trust-Mode` or
-by the API key's default:
-
-| Mode               | What it guarantees                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Header value    |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
-| Standard (default) | Routes across the full catalog, including community-hosted channels, for the best price and availability. No privacy or verification guarantee beyond the serving provider's own policy.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | omit the header |
-| Verified           | Routes only to endpoints with verified provenance, so the model and route that served the request can be proven. Privacy follows the serving provider's policy.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `verified`      |
-| Private            | Routes only to TeeML providers: the model runs and signs its response inside a TEE, and those providers commit to discarding prompt content. It does not encrypt the prompt in transit by itself: encrypted transit is a separate requirement, `X-0G-Encrypted-Transit: required`, which refuses a request the gateway didn't seal rather than enabling encryption (the refused prompt has already reached the Router), so test the model with a harmless prompt first. Without encrypted transit the Router can read the prompt. Availability depends on the selected model. Routing and billing metadata may remain visible. See [Private mode](https://pc.0g.ai/docs/privacy/private-mode). | `private`       |
+Every request runs under a trust mode: Standard (the default, for price and availability), Verified
+(proves which model and route served it) or Private (the model runs and signs its response inside a
+TEE; encrypted transit is a separate header, and without it the Router can read the prompt). Set it
+per request with `X-0G-Provider-Trust-Mode: verified` or `private`, or leave it to the API key's
+default. What each mode guarantees and how to choose:
+[Trust modes](https://pc.0g.ai/docs/concepts/trust-modes.md). What Private does and doesn't protect:
+[Private mode](https://pc.0g.ai/docs/privacy/private-mode.md). Read the page before you promise the
+user anything about privacy. How to apply a mode in code, and what to do when a mode is refused: the
+[Build flow](references/build.md#setup).
 
 ### List available models
 
@@ -328,12 +329,16 @@ Short answers to common questions; for prices and model lists, read the live cat
 - **Where requests run:** Private runs only on TEE-backed GPUs (0G or third-party). Verified can
   also use official model APIs, with the route verified; privacy follows that provider's policy.
   Standard adds community hosts and vetted resellers, which are not disclosed.
-- **Payment:** 0G Mode (deposits, balance and charges in 0G) or USD Mode (fiat through Stripe,
-  balance and charges in USD). No subscription fee; you pay per use.
+- **Payment:** USD Mode (the default for new accounts: card payments, balance and charges in USD) or
+  0G Mode (deposits, balance and charges in 0G). No subscription fee; you pay per use. 0G deposits
+  are one-way and nonrefundable, so say so before a user deposits. How to add funds:
+  [Fund your account](https://pc.0g.ai/docs/fund-your-account.md).
 - **Versus going direct to a provider:** one account, one bill, one API, failover between providers
   of the same model, and in Verified or Private mode evidence instead of a policy statement. In
   Standard mode you get coverage and price, but no verification or privacy guarantee beyond the
   serving provider's own policy.
+- **More about the product:**
+  [Why 0G Private API](https://pc.0g.ai/docs/why-0g-private-computer.md).
 - **Other tools:** the 0gpc CLI connects Claude Code, OpenCode, Pi and Hermes Agent. Any tool that
   speaks the OpenAI-compatible or Anthropic-compatible API can call the Router with an API key.
   Don't promise support for other named tools.
