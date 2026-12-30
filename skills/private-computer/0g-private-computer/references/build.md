@@ -9,7 +9,15 @@ coding-tool configuration: a user's Claude or ChatGPT subscription stays in use.
 
 - **Key:** the user creates it at https://pc.0g.ai/dashboard/api-keys and sets it as an environment
   variable themselves, usually `ZG_API_KEY`. Your code reads the variable; you never see the value.
-  Make sure `.env` files are in `.gitignore`.
+  Make sure `.env` files are in `.gitignore`. A variable set in the user's own terminal doesn't
+  reach your shell, so a command you run gets the key only one of two ways, and the user picks:
+  - **a)** the user runs `export ZG_API_KEY=<key>` in their terminal and starts you again from it;
+    your commands then use `$ZG_API_KEY` without printing it.
+  - **b)** you write the command or script, and the user runs it in their own terminal.
+
+  Don't invent another way: no key file of your own, and no command that reads, prints or pipes the
+  key.
+
 - **Endpoint:** base URL `https://router-api.0g.ai/v1`, auth `Authorization: Bearer <key>`. If the
   client appends `/v1` itself, don't add it twice. The official OpenAI SDKs work once the base URL
   and key point at the Router. For the Anthropic-compatible messages API, see the
