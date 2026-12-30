@@ -1,7 +1,7 @@
-# 0G Private Computer
+# 0G Private API
 
-Helps Claude build with [0G Private Computer](https://pc.0g.ai), an OpenAI-compatible API that
-serves models from many providers. Claude can:
+Helps Claude build with [0G Private API](https://pc.0g.ai), an OpenAI-compatible API that serves
+models from many providers. Claude can:
 
 - **Build:** add chat, streaming, tool calling, image and video understanding, speech-to-text,
   embeddings or decisions (typed classification with probabilities) to your app or script.
@@ -14,7 +14,7 @@ serves models from many providers. Claude can:
 Say in your request that you want to use 0G's models:
 
 - "Which 0G models accept images and run in Private mode, and what do they cost?"
-- "Add a streaming chat endpoint to this Express app with 0G Private Computer, in Private mode."
+- "Add a streaming chat endpoint to this Express app with 0G Private API, in Private mode."
 - "Write a script that transcribes meeting.mp3 with 0G, and estimate the cost."
 - "My app gets a 401 from router-api.0g.ai. What should I check?"
 
@@ -40,7 +40,7 @@ Asking about models needs no account. The service is for people aged 18 or older
 Claude writes, sign in at [pc.0g.ai](https://pc.0g.ai), create a key under
 [API keys](https://pc.0g.ai/dashboard/api-keys), and store it where your app reads its secrets. Your
 account is identified by a digital wallet: you connect your own, or a social login creates one for
-you. Requests your app makes are paid from your 0G Private Computer balance.
+you. Requests your app makes are paid from your 0G Private API balance.
 
 **Keep the key out of the chat.** The plugin tells Claude never to ask for it, read it or print it.
 
@@ -95,7 +95,7 @@ payment card data or children's data without a written agreement.
 
 ## Troubleshooting
 
-- **Claude doesn't use the plugin:** mention "0G Private Computer" in your request, or run
+- **Claude doesn't use the plugin:** mention "0G Private API" in your request, or run
   `/0g-private-computer:build-with-0g` in Claude Code.
 - **Claude can't load the model list:** its environment may block `router-api.0g.ai`. Allow that
   host, or open [pc.0g.ai/models](https://pc.0g.ai/models) yourself.

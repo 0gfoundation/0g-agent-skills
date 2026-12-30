@@ -71,20 +71,20 @@ Ask your AI assistant anything. Try these:
 
 The 23 skills split into three groups. Pick the one that matches what you are trying to do.
 
-| Group                                 | What it does                                                                                                                  | Count | Works in                                              |
-| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ----- | ----------------------------------------------------- |
-| [Private Computer](#private-computer) | Use pc.0g.ai from your agent: connect coding tools through 0gpc, or call 0G models (text, image, video, speech) from your app | 1     | Any agent; connects Claude Code, OpenCode, Pi, Hermes |
-| [Build on 0G](#build-on-0g)           | Teaches your assistant to write 0G code                                                                                       | 17    | Claude Code, Cursor, Copilot                          |
-| [AgenticID](#agenticid)               | Gives AI agents a verifiable identity                                                                                         | 5     | Claude Code, Cursor, Copilot                          |
+| Group                       | What it does                                                                                                                  | Count | Works in                                              |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ----- | ----------------------------------------------------- |
+| [Private API](#private-api) | Use pc.0g.ai from your agent: connect coding tools through 0gpc, or call 0G models (text, image, video, speech) from your app | 1     | Any agent; connects Claude Code, OpenCode, Pi, Hermes |
+| [Build on 0G](#build-on-0g) | Teaches your assistant to write 0G code                                                                                       | 17    | Claude Code, Cursor, Copilot                          |
+| [AgenticID](#agenticid)     | Gives AI agents a verifiable identity                                                                                         | 5     | Claude Code, Cursor, Copilot                          |
 
 ---
 
-## Private Computer
+## Private API
 
-**Use 0G Private Computer from your agent.**
+**Use 0G Private API from your agent.**
 
-One skill, `0g-private-computer`, covers what you do with [0G Private Computer](https://pc.0g.ai):
-run your coding agent on 0G models, build with 0G models in your own code, or try them first. Every
+One skill, `0g-private-computer`, covers what you do with [0G Private API](https://pc.0g.ai): run
+your coding agent on 0G models, build with 0G models in your own code, or try them first. Every
 model comes from the [live catalog](https://pc.0g.ai/models), under the trust mode you choose
 (Standard, Verified or Private/TEE).
 
@@ -97,7 +97,7 @@ model comes from the [live catalog](https://pc.0g.ai/models), under the trust mo
 Paste this into Claude Code, OpenCode or any agent that can run commands:
 
 ```
-Read https://pc.0g.ai/skill and help me set up 0G Private Computer.
+Read https://pc.0g.ai/skill and help me set up 0G Private API.
 ```
 
 Or install the skill (needs Node.js 22.20 or later):
@@ -106,8 +106,8 @@ Or install the skill (needs Node.js 22.20 or later):
 npx skills add 0gfoundation/0g-agent-skills/skills/private-computer/0g-private-computer
 ```
 
-After installing, just ask in plain words (for example "connect Claude Code to 0G PC"), or type
-`/0g-private-computer` in Claude Code. Restart the tool after installing.
+After installing, just ask in plain words (for example "connect Claude Code to 0G Private API"), or
+type `/0g-private-computer` in Claude Code. Restart the tool after installing.
 
 ### Claude plugin
 
@@ -126,18 +126,18 @@ Works with Claude Code, OpenCode V1, Pi and Hermes Agent through the
 [`0gpc` CLI](https://www.npmjs.com/package/@0gfoundation/0gpc). Every change is previewed first and
 saved only after you confirm; restart the tool afterwards so it picks up the new model.
 
-| You want to                  | Say this                                                             | What happens                                                                                                                                 |
-| ---------------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Put your coding agent on 0G  | "connect Claude Code in this project to 0G PC"                       | Checks your setup; you add your key in your own terminal, pick a model and approve the exact change                                          |
-| See which models you can use | "which models can Claude Code use on 0G PC?" · "is glm-5.3 on 0G?"   | Queries the live catalog right then, with price, context length, tool calling and Private support; no key, no cost                           |
-| Pick a model for coding      | "which 0G model is best for coding with Claude Code?"                | Recommends one model from the live catalog, plus up to two alternatives, and says why                                                        |
-| Keep your code private       | "make sure Claude Code only uses Private (TEE) inference"            | Has you set your key to Private on pc.0g.ai, then picks a model served by a TEE-attested provider                                            |
-| Switch model                 | "switch to a cheaper 0G model" · "use a model with a longer context" | Shows the options, previews the change and saves it after you confirm                                                                        |
-| Confirm it's working         | "am I on 0G now?" · "check my 0G connection"                         | Checks the local setup and points you to your requests in usage on pc.0g.ai; asks before a network check, which may cost a very small amount |
-| See what you've spent        | "how much have I spent on 0G?"                                       | Points you to usage and balance on pc.0g.ai; topping up is always your call                                                                  |
-| Replace your key             | "I need a new 0G key" · "I pasted my key into the chat"              | You create a new key on pc.0g.ai and enter it in your own terminal; every connected tool picks it up                                         |
-| Use 0G in every project      | "use 0G PC for Claude Code in all my projects"                       | Explains that this changes your global settings, previews it and asks before saving                                                          |
-| Go back to your usual setup  | "turn 0G off" · "go back to Anthropic"                               | Removes only what 0gpc added; your other settings and your key stay                                                                          |
+| You want to                  | Say this                                                                    | What happens                                                                                                                                 |
+| ---------------------------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Put your coding agent on 0G  | "connect Claude Code in this project to 0G Private API"                     | Checks your setup; you add your key in your own terminal, pick a model and approve the exact change                                          |
+| See which models you can use | "which models can Claude Code use on 0G Private API?" · "is glm-5.3 on 0G?" | Queries the live catalog right then, with price, context length, tool calling and Private support; no key, no cost                           |
+| Pick a model for coding      | "which 0G model is best for coding with Claude Code?"                       | Recommends one model from the live catalog, plus up to two alternatives, and says why                                                        |
+| Keep your code private       | "make sure Claude Code only uses Private (TEE) inference"                   | Has you set your key to Private on pc.0g.ai, then picks a model served by a TEE-attested provider                                            |
+| Switch model                 | "switch to a cheaper 0G model" · "use a model with a longer context"        | Shows the options, previews the change and saves it after you confirm                                                                        |
+| Confirm it's working         | "am I on 0G now?" · "check my 0G connection"                                | Checks the local setup and points you to your requests in usage on pc.0g.ai; asks before a network check, which may cost a very small amount |
+| See what you've spent        | "how much have I spent on 0G?"                                              | Points you to usage and balance on pc.0g.ai; topping up is always your call                                                                  |
+| Replace your key             | "I need a new 0G key" · "I pasted my key into the chat"                     | You create a new key on pc.0g.ai and enter it in your own terminal; every connected tool picks it up                                         |
+| Use 0G in every project      | "use 0G Private API for Claude Code in all my projects"                     | Explains that this changes your global settings, previews it and asks before saving                                                          |
+| Go back to your usual setup  | "turn 0G off" · "go back to Anthropic"                                      | Removes only what 0gpc added; your other settings and your key stay                                                                          |
 
 Prefer to do it yourself? Run `npx @0gfoundation/0gpc@latest` for the setup wizard.
 
@@ -147,25 +147,25 @@ Describe what you want. The agent lists the live models for that feature, you pi
 mode, and it writes code that reads your key from the environment. It asks before any request that
 costs money.
 
-| Feature             | Say this                                                                     | Before it runs                           | Try it                                       |
-| ------------------- | ---------------------------------------------------------------------------- | ---------------------------------------- | -------------------------------------------- |
-| Chat Completions    | "add a streaming chat endpoint with 0G PC in Private mode"                   | Picks a model with you                   | [chat](https://pc.0g.ai/playground/chat)     |
-| Vision              | "extract the totals from these screenshots with 0G PC"                       | Picks a vision model                     | [chat](https://pc.0g.ai/playground/chat)     |
-| Image Generation    | "generate a 1024x1024 hero image with 0G PC"                                 | Shows the per-image price                | [image](https://pc.0g.ai/playground/image)   |
-| Image Editing       | "replace the background of photo.jpg with plain white using 0G PC"           | Shows the per-image price                | [image](https://pc.0g.ai/playground/image)   |
-| Video Generation    | "turn hero.png into a 5-second clip with 0G PC"                              | Shows duration and estimated cost        | [video](https://pc.0g.ai/playground/video)   |
-| Video Understanding | "summarize what happens in demo.mp4 with 0G PC"                              | Picks a model that accepts video         |                                              |
-| Audio Transcription | "transcribe meeting.mp3 with 0G PC"                                          | Picks a speech-to-text model             | [speech](https://pc.0g.ai/playground/speech) |
-| Text-to-Speech      | "read intro.md aloud with 0G PC and save it as intro.mp3"                    | Shows character count and estimated cost | [speech](https://pc.0g.ai/playground/speech) |
-| Embeddings          | "embed the Markdown files in ./docs with 0G PC for semantic search"          | Shows estimated tokens and cost          |                                              |
-| Decisions           | "route each ticket in tickets.csv to billing, technical or other with 0G PC" | Shows estimated tokens and cost          |                                              |
+| Feature             | Say this                                                                              | Before it runs                           | Try it                                       |
+| ------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------- | -------------------------------------------- |
+| Chat Completions    | "add a streaming chat endpoint with 0G Private API in Private mode"                   | Picks a model with you                   | [chat](https://pc.0g.ai/playground/chat)     |
+| Vision              | "extract the totals from these screenshots with 0G Private API"                       | Picks a vision model                     | [chat](https://pc.0g.ai/playground/chat)     |
+| Image Generation    | "generate a 1024x1024 hero image with 0G Private API"                                 | Shows the per-image price                | [image](https://pc.0g.ai/playground/image)   |
+| Image Editing       | "replace the background of photo.jpg with plain white using 0G Private API"           | Shows the per-image price                | [image](https://pc.0g.ai/playground/image)   |
+| Video Generation    | "turn hero.png into a 5-second clip with 0G Private API"                              | Shows duration and estimated cost        | [video](https://pc.0g.ai/playground/video)   |
+| Video Understanding | "summarize what happens in demo.mp4 with 0G Private API"                              | Picks a model that accepts video         |                                              |
+| Audio Transcription | "transcribe meeting.mp3 with 0G Private API"                                          | Picks a speech-to-text model             | [speech](https://pc.0g.ai/playground/speech) |
+| Text-to-Speech      | "read intro.md aloud with 0G Private API and save it as intro.mp3"                    | Shows character count and estimated cost | [speech](https://pc.0g.ai/playground/speech) |
+| Embeddings          | "embed the Markdown files in ./docs with 0G Private API for semantic search"          | Shows estimated tokens and cost          |                                              |
+| Decisions           | "route each ticket in tickets.csv to billing, technical or other with 0G Private API" | Shows estimated tokens and cost          |                                              |
 
 The Router is at `https://router-api.0g.ai/v1` and is OpenAI-compatible.
 
 ### Try or ask before you build
 
-- Ask _"which video models does 0G PC have, and which support Private?"_ The agent lists live models
-  with prices and Private support; no key, no cost.
+- Ask _"which video models does 0G Private API have, and which support Private?"_ The agent lists
+  live models with prices and Private support; no key, no cost.
 - Try any model without code in the Playground: [chat](https://pc.0g.ai/playground/chat),
   [image](https://pc.0g.ai/playground/image), [video](https://pc.0g.ai/playground/video),
   [speech](https://pc.0g.ai/playground/speech).
@@ -400,7 +400,7 @@ agent-skills-0g/
 │               └── troubleshooting.md
 │
 ├── plugins/                         # Self-contained Claude plugins
-│   └── 0g-private-computer/         # Trimmed Private Computer plugin; own README and LICENSE
+│   └── 0g-private-computer/         # Trimmed Private API plugin; own README and LICENSE
 │
 ├── examples/                        # 4 runnable example projects
 │   ├── file-vault/                  # Storage: upload, download, verify

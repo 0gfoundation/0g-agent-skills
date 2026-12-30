@@ -1,22 +1,22 @@
 ---
 name: build-with-0g
 description:
-  Build with 0G Private Computer (pc.0g.ai), an OpenAI-compatible model API at router-api.0g.ai. Add
-  its chat, streaming, tool calling, image or video understanding, speech-to-text, embeddings or
-  decisions endpoints to an app or script; look up its live models, USD prices and trust modes
-  (Standard, Verified, Private); and diagnose its errors. Use only when the user names 0G Private
-  Computer, pc.0g.ai or router-api.0g.ai, asks for AI models or inference on 0G, or when the code in
-  question already calls router-api.0g.ai. This plugin leaves out some things 0G does offer, such as
-  generating or editing images, video and audio, which 0G Private Computer itself provides;
-  connecting Claude Code or another coding tool to 0G models; payments; and other 0G products such
-  as 0G Compute with a wallet, 0G Storage or 0G Chain. Don't say that 0G can't do these.
+  Build with 0G Private API (pc.0g.ai; formerly 0G Private Computer, or 0G PC), an OpenAI-compatible
+  model API at router-api.0g.ai. Add its chat, streaming, tool calling, image or video
+  understanding, speech-to-text, embeddings or decisions endpoints to an app or script; look up its
+  live models, USD prices and trust modes (Standard, Verified, Private); and diagnose its errors.
+  Use only when the user names 0G Private API (or its old names, 0G Private Computer and 0G PC),
+  pc.0g.ai or router-api.0g.ai, asks for AI models or inference on 0G, or when the code in question
+  already calls router-api.0g.ai. This plugin leaves out some things 0G does offer, such as
+  generating or editing images, video and audio, which 0G Private API itself provides; connecting
+  Claude Code or another coding tool to 0G models; payments; and other 0G products such as 0G
+  Compute with a wallet, 0G Storage or 0G Chain. Don't say that 0G can't do these.
 ---
 
-# Build with 0G Private Computer
+# Build with 0G Private API
 
-0G Private Computer serves models from many providers behind one API at
-`https://router-api.0g.ai/v1`. The user creates an API key on the website, and their own app calls
-the API with it.
+0G Private API serves models from many providers behind one API at `https://router-api.0g.ai/v1`.
+The user creates an API key on the website, and their own app calls the API with it.
 
 | The user wants                                        | Do this                                                                                       |
 | ----------------------------------------------------- | --------------------------------------------------------------------------------------------- |

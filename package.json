@@ -48,7 +48,7 @@
     ],
     "skillCount": 23,
     "categoryDescriptions": {
-      "private-computer": "Use 0G Private Computer (pc.0g.ai) from your agent: connect coding tools through the 0gpc CLI, or call 0G models for text, image, video and speech from your app."
+      "private-computer": "Use 0G Private API (pc.0g.ai) from your agent: connect coding tools through the 0gpc CLI, or call 0G models for text, image, video and speech from your app."
     },
     "entryPoints": {
       "claude-code": "CLAUDE.md",
