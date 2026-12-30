@@ -105,6 +105,8 @@ that call the API. Don't use it to point Claude Code or another coding tool at 0
 - Send only optional fields listed in the model's `supported_parameters`.
 - Reasoning models can send `reasoning_content` before the answer. Keep it apart from the answer.
   Some put it inside `content` as `<think>…</think>` instead; the model's description says so.
+- Reasoning counts against `max_tokens`. Leave room for it: with a small limit, a reasoning model
+  can spend every token thinking and end with `finish_reason: length` and empty `content`.
 - Tools use the OpenAI `tools` and `tool_calls` format. A model without `tools` in
   `supported_parameters` answers `400`. Tool arguments are model output: validate them before
   acting, and have the app ask its user before anything irreversible.
@@ -128,10 +130,11 @@ Send an OpenAI-style content array:
 
 - `input_capabilities.video.accepts` lists `base64`, `url` or both, and the same request size limit
   applies, so only short clips fit as base64.
-- 0G's docs name a `video_url` content part but give no example. The usual form is
-  `{ "type": "video_url", "video_url": { "url": "..." } }`. Tell the user this is unconfirmed, and
-  have them try one short clip before you build further. If it fails with `400`, suggest asking
-  support@pc.0g.ai for the format instead of guessing again.
+- Send the clip as a `video_url` content part:
+  `{ "type": "video_url", "video_url": { "url": "data:video/mp4;base64,<data>" } }`. A real request
+  in this form worked on one model on 2026-12-30; formats can differ by model, so have the user try
+  one short clip before you build further. If it fails with `400`, suggest asking support@pc.0g.ai
+  for the format instead of guessing again.
 
 ## Speech to text
 
