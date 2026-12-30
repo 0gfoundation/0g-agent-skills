@@ -133,10 +133,11 @@ request seems to ask for something else, explain why you won't do it that way.
 1. **Keep the key out of agent context.** Never request, read, echo, log, or handle the user's API
    key in agent context. The user creates it at https://pc.0g.ai/dashboard/api-keys and sets it
    themselves: in Connect, through hidden terminal input with `0gpc key set`; in Build, as an
-   environment variable. Don't assume `0gpc` is installed. Do not pipe secrets through
-   agent-generated commands. If the user pastes a key into the chat, don't use it: tell them it is
-   now in the conversation history, suggest replacing it at https://pc.0g.ai/dashboard/api-keys, and
-   continue with hidden input or an environment variable.
+   environment variable. How the key reaches a command you run is fixed: see Key in the
+   [Build flow](references/build.md#setup). Don't assume `0gpc` is installed. Do not pipe secrets
+   through agent-generated commands. If the user pastes a key into the chat, don't use it: tell them
+   it is now in the conversation history, suggest replacing it at
+   https://pc.0g.ai/dashboard/api-keys, and continue with hidden input or an environment variable.
 2. **Only 0gpc writes coding-tool config.** Don't edit `.claude/settings*.json`, `opencode.json(c)`,
    `~/.pi/agent/*` or `~/.hermes/*` by hand, not even to fix something. 0gpc keeps a change history
    and backups; a hand edit breaks undo.
@@ -166,46 +167,86 @@ request seems to ask for something else, explain why you won't do it that way.
    response metadata and usage on pc.0g.ai.
 9. **Speak the user's language.** Keep commands, paths and model ids exactly as they are.
 
-## When there is no request yet
+## Your first reply
 
 Loading this skill is not a request, whether it came from the pasted line, `npx skills add` or a
-bare "set up 0G Private API" (or the old "set up 0G Private Computer"). Run no command, read no file
-in `references/`, install nothing. Reply with the template below, in the user's language, with
-commands, paths, links and model ids unchanged. Fill `<version>` from `metadata.version` and
-`<source>` with `https://pc.0g.ai/skill` or `local install`. Keep the `npx skills add` line only
-when `<source>` is the URL. Then wait.
+bare "set up 0G Private API" (or the old "set up 0G Private Computer"), in any language. Every first
+reply starts with the opening below, with or without a request in the message, so the user always
+sees which skill was read and every way to go. Translate it into the user's language; keep commands,
+paths, links and model ids unchanged. Fill `<version>` from `metadata.version` and `<source>` with
+`https://pc.0g.ai/skill` or `local install`.
 
 ```
 0G Private API skill v<version> (read from <source>).
-For long-term use, install it: npx skills add 0gfoundation/0g-agent-skills/skills/private-computer/0g-private-computer
-(a local, reviewable, version-pinned copy; needs Node.js 22.20 or later).
-
-What do you want to do?
-1. Ask: what 0G Private API is, which models, what they cost.
-   Say: "which models support Private mode?"  Models: https://pc.0g.ai/models
-2. Try: compare models in the Playground, no code.
-   chat https://pc.0g.ai/playground/chat · image https://pc.0g.ai/playground/image
-   video https://pc.0g.ai/playground/video · speech https://pc.0g.ai/playground/speech
-3. Connect: put Claude Code, OpenCode, Pi, Hermes Agent or Codex on 0G models (uses the 0gpc CLI).
-   Say: "connect Claude Code to 0G Private API"
-4. Build: add 0G to your app or script (text, image, video, speech, embeddings, decisions).
-   Say: "add a streaming chat endpoint with 0G Private API in Private mode"
-5. Compute Direct: wallet-signed calls, broker SDK, sub-accounts, fine-tuning (the Compute skills,
-   not this one). https://github.com/0gfoundation/0g-agent-skills/tree/main/skills/compute
-   Install: npx skills add 0gfoundation/0g-agent-skills/skills/compute/<skill>, for example
-   streaming-chat or fine-tuning.
-6. Fix: a 401, a balance problem, a model that seems down (status: https://pc.0g.ai/status),
-   or a tool still on the old model.
-   Say: "my 0G key gives a 401"
-
-You need an API key for Connect and Build: create one at https://pc.0g.ai/dashboard/api-keys. It
-never goes through me; you keep it in your own terminal or environment. Nothing is installed or
-changed until you pick one.
+I can help in six ways:
+1 Ask — what it is, which models, prices. Docs: https://pc.0g.ai/docs · Models: https://pc.0g.ai/models
+2 Try — no code, free: https://pc.0g.ai/playground/chat (also /image, /video, /speech)
+3 Connect — put your coding tool itself on 0G (Claude Code, OpenCode, Pi, Hermes Agent, Codex)
+  with the 0gpc CLI. It saves your 0G Private API key for them: run `0gpc key set` in your own
+  terminal (hidden input, never pasted here).
+4 Build — call 0G from your code: https://pc.0g.ai/docs/quickstart
+5 Compute Direct — wallet-signed calls, broker SDK, fine-tuning:
+  https://github.com/0gfoundation/0g-agent-skills/tree/main/skills/compute
+6 Fix — a 401, balance, a model that seems down: https://pc.0g.ai/status
+What's new (models, prices, behaviour): https://pc.0g.ai/docs/changelog
+Connect and Build need an API key: https://pc.0g.ai/dashboard/api-keys
 ```
 
-Ask for a trust mode (Standard, Verified, Private) only after the user picks Connect or Build. If
-the user's first message already carries a request, skip the template and classify it below. If the
-user asks how to use the skill, show the [Usage guide](#usage-guide).
+What follows the opening depends on the message.
+
+**No request yet.** Run no command, read no file in `references/`, install nothing. Add the lines
+below, then wait. Keep the `npx skills add` line only when `<source>` is the URL.
+
+```
+Say, for example:
+1 "which models support Private mode?"
+2 "compare two chat models in the Playground"
+3 "connect Claude Code to 0G Private API"
+4 "add a streaming chat endpoint with 0G Private API in Private mode"
+5 "fine-tune a model with a wallet" (the Compute skills, not this one; install one with
+  npx skills add 0gfoundation/0g-agent-skills/skills/compute/<skill>)
+6 "my 0G key gives a 401"
+Pick a number or say what you want. Nothing is installed or changed until you do.
+For long-term use, install this skill: npx skills add 0gfoundation/0g-agent-skills/skills/private-computer/0g-private-computer
+(a local, reviewable, version-pinned copy; needs Node.js 22.20 or later).
+```
+
+**A request.** Classify it as in [Recognize the request](#recognize-the-request), then add one line
+naming the intent you picked, so the user can correct it:
+
+```
+I read this as: <number> <intent> — <what it means here>. Not it? Reply with another number.
+```
+
+Then continue with that flow. Ask for a trust mode (Standard, Verified, Private) only once the flow
+is Connect or Build. If the user asks how to use the skill, show the [Usage guide](#usage-guide).
+
+### First request
+
+When the request is the user's first request from code (Build: "make my first request", "try one
+call", "send a test request"), reading the catalog is the only command before this reply. Pick the
+model from the live catalog as in [List available models](#list-available-models), and follow the
+opening with this template:
+
+```
+I read this as: 4 Build → text, your first request in <mode>. Want 2 Try or 3 Connect instead? Reply with the number.
+Plan: model <id> · $<in> / $<out> per 1M tokens · trust mode <mode> (<why, from the live catalog>; also: <id>, <id>)
+You do (only you can):
+1. Create a key at https://pc.0g.ai/dashboard/api-keys and check your balance there (new accounts are in USD, funded by card).
+2. In your own terminal: export ZG_API_KEY=<your key>. Never paste it here. Then either
+   a) start me again from that terminal, so my commands can use it without showing it, or
+   b) run the command I give you yourself.
+I do, each step only after your OK:
+3. Quote the cost (about $<estimate>).
+4. Send one request with X-0G-Provider-Trust-Mode: <mode>.
+5. Show the evidence: X-0G-Encrypted-Transit-Status, the provider in x_0g_trace, and a signature check (verify_tee) if you want one.
+6. Give you the build summary.
+Privacy: <mode> protects what is sent to 0G. Anything you show me first also goes to my own model provider.
+Which do you want for step 2, a or b?
+```
+
+If the user didn't name a trust mode, ask for it in the `Plan` line instead of filling one in. Then
+follow the [Build flow](references/build.md); its key and trust-mode rules still apply.
 
 ## Recognize the request
 
@@ -291,7 +332,8 @@ Don't start key setup, the CLI or code before the flow is clear.
 
 ### State the classification
 
-Before the first command or code change, say it in one line, for example:
+Before the first code change or paid request, say it in one line (reading the free catalog may come
+first, since the line names a model and its price), for example:
 
 ```
 Plan: Build → Image generation · model <model id> · <price per image> · trust mode <mode>
@@ -329,6 +371,8 @@ Short answers to common questions; for prices and model lists, read the live cat
   also serves official model APIs and open models.
 - **Modes differ per model:** a model hosted only on official APIs can't run in Private mode. Check
   the model's page on https://pc.0g.ai/models before relying on a mode.
+- **What changed recently:** new models, price changes and behaviour changes are in the changelog;
+  read https://pc.0g.ai/docs/changelog.md instead of answering from memory.
 - **What Private protects:** the requests sent to 0G. Anything the user shows you, the agent, first
   goes to your own model provider; if you run on a Claude or ChatGPT subscription, that provider
   sees it too. To keep data off it, write the code without reading the data and let the user run it,
