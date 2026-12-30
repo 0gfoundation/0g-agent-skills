@@ -13,7 +13,7 @@ description:
   wallet-signed Compute Direct calls (broker SDK, per-provider sub-accounts, Advanced mode on
   pc.0g.ai, fine-tuning), use the Compute skills instead.
 compatibility:
-  Connect flow needs macOS or Linux, Node.js 22+ and 0gpc 0.3.2+. Build flow works with any
+  Connect flow needs macOS on Apple silicon, Node.js 22+ and 0gpc 0.4.5+. Build flow works with any
   OpenAI-compatible client.
 metadata:
   version: '0.5'
@@ -28,7 +28,7 @@ metadata:
 > installs anything else or starts setup; the agent first asks what you want.
 
 The skill's version is `metadata.version` in the front matter above; the connect flow is written for
-0gpc 0.3.x. The skill has four files: this page, which every request needs, and three in
+0gpc 0.4.5. The skill has four files: this page, which every request needs, and three in
 `references/` that you read when a flow needs them. Reading this from a URL? They are at
 `https://pc.0g.ai/skill/references/connect.md`, `https://pc.0g.ai/skill/references/build.md` and
 `https://pc.0g.ai/skill/references/troubleshooting.md`. The canonical sources are
@@ -186,8 +186,8 @@ What do you want to do?
 2. Try: compare models in the Playground, no code.
    chat https://pc.0g.ai/playground/chat · image https://pc.0g.ai/playground/image
    video https://pc.0g.ai/playground/video · speech https://pc.0g.ai/playground/speech
-3. Connect: put Claude Code, OpenCode, Pi or Hermes Agent on 0G models (uses the 0gpc CLI).
-   Say: "connect Claude Code in this project to 0G Private API"
+3. Connect: put Claude Code, OpenCode, Pi, Hermes Agent or Codex on 0G models (uses the 0gpc CLI).
+   Say: "connect Claude Code to 0G Private API"
 4. Build: add 0G to your app or script (text, image, video, speech, embeddings, decisions).
    Say: "add a streaming chat endpoint with 0G Private API in Private mode"
 5. Compute Direct: wallet-signed calls, broker SDK, sub-accounts, fine-tuning (the Compute skills,
@@ -214,19 +214,22 @@ user can correct it.
 
 ### Step 1: which flow
 
-| Signals in the request                                                                                                                                | Flow                                                                                                                                                                                                                                                                                                                                                         |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| A question with no task: what is, which models, how much, does it support, what's the difference                                                      | **Ask**: answer from this page, giving the link https://pc.0g.ai/models first (for one model, `https://pc.0g.ai/models/<model-id>`), then details from the live catalog, and common questions from [Answers for Ask](#answers-for-ask). No CLI, no code.                                                                                                     |
-| Try, test, compare, play with, see what it can do, without code                                                                                       | **Try**: always give the Playground link for that modality, from the [table](#modalities-playground-and-router), and the model's page on https://pc.0g.ai/models. Video understanding, embeddings and decisions have none: say so, link `https://pc.0g.ai/models/<model-id>`, and offer one request through the Build flow once the user agrees to the cost. |
-| A coding tool is the subject (Claude Code, OpenCode, Pi, Hermes, "my agent"), with set up, connect, switch model, use 0G as my model, turn off, check | **Connect**: [Connect flow](references/connect.md)                                                                                                                                                                                                                                                                                                           |
-| An app, API, endpoint, script, SDK or backend; or a file to process (screenshot, `.png`, `.mp3`, `.mp4`)                                              | **Build**: [Build flow](references/build.md), then step 2                                                                                                                                                                                                                                                                                                    |
-| Wallet-signed calls, the broker SDK, per-provider sub-accounts, Advanced mode on pc.0g.ai, compute-marketplace.0g.ai, fine-tuning                     | **Compute Direct**: not this skill; use the Compute skills in https://github.com/0gfoundation/0g-agent-skills                                                                                                                                                                                                                                                |
-| Error, not working, 401, stuck, balance, still on the old model, is a model down, one model keeps failing                                             | **Fix**: [Troubleshooting](references/troubleshooting.md)                                                                                                                                                                                                                                                                                                    |
+| Signals in the request                                                                                                                                       | Flow                                                                                                                                                                                                                                                                                                                                                         |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| A question with no task: what is, which models, how much, does it support, what's the difference                                                             | **Ask**: answer from this page, giving the link https://pc.0g.ai/models first (for one model, `https://pc.0g.ai/models/<model-id>`), then details from the live catalog, and common questions from [Answers for Ask](#answers-for-ask). No CLI, no code.                                                                                                     |
+| Try, test, compare, play with, see what it can do, without code                                                                                              | **Try**: always give the Playground link for that modality, from the [table](#modalities-playground-and-router), and the model's page on https://pc.0g.ai/models. Video understanding, embeddings and decisions have none: say so, link `https://pc.0g.ai/models/<model-id>`, and offer one request through the Build flow once the user agrees to the cost. |
+| A coding tool is the subject (Claude Code, OpenCode, Pi, Hermes, Codex, "my agent"), with set up, connect, switch model, use 0G as my model, turn off, check | **Connect**: [Connect flow](references/connect.md)                                                                                                                                                                                                                                                                                                           |
+| An app, API, endpoint, script, SDK or backend; or a file to process (screenshot, `.png`, `.mp3`, `.mp4`)                                                     | **Build**: [Build flow](references/build.md), then step 2                                                                                                                                                                                                                                                                                                    |
+| Wallet-signed calls, the broker SDK, per-provider sub-accounts, Advanced mode on pc.0g.ai, compute-marketplace.0g.ai, fine-tuning                            | **Compute Direct**: not this skill; use the Compute skills in https://github.com/0gfoundation/0g-agent-skills                                                                                                                                                                                                                                                |
+| Error, not working, 401, stuck, balance, still on the old model, is a model down, one model keeps failing                                                    | **Fix**: [Troubleshooting](references/troubleshooting.md)                                                                                                                                                                                                                                                                                                    |
 
 Tie-breakers:
 
 - If the coding tool is the subject ("make Claude Code use 0G"), it is Connect. If the tool only
   does the work ("add 0G to my app"), it is Build; you may be that tool.
+- Build doesn't change the model you run on and touches no coding-tool configuration. If you run on
+  the user's Claude or ChatGPT subscription, it stays in use; say so when the user may expect their
+  tool to switch. Only Connect moves a tool off its subscription, and it says so before writing.
 - "Switch model": if `0gpc status --json` shows the tool connected, it is Connect. If the model is
   set in the user's code or environment, it is Build.
 - Processing a file now ("transcribe meeting.mp3", "make me a logo") is Build even without the word
@@ -326,6 +329,11 @@ Short answers to common questions; for prices and model lists, read the live cat
   also serves official model APIs and open models.
 - **Modes differ per model:** a model hosted only on official APIs can't run in Private mode. Check
   the model's page on https://pc.0g.ai/models before relying on a mode.
+- **What Private protects:** the requests sent to 0G. Anything the user shows you, the agent, first
+  goes to your own model provider; if you run on a Claude or ChatGPT subscription, that provider
+  sees it too. To keep data off it, write the code without reading the data and let the user run it,
+  or connect the agent itself to a 0G Private model with the [Connect flow](references/connect.md)
+  (not Codex, which 0gpc connects to standard routes only).
 - **Where requests run:** Private runs only on TEE-backed GPUs (0G or third-party). Verified can
   also use official model APIs, with the route verified; privacy follows that provider's policy.
   Standard adds community hosts and vetted resellers, which are not disclosed.
@@ -339,21 +347,22 @@ Short answers to common questions; for prices and model lists, read the live cat
   serving provider's own policy.
 - **More about the product:**
   [Why 0G Private API](https://pc.0g.ai/docs/why-0g-private-computer.md).
-- **Other tools:** the 0gpc CLI connects Claude Code, OpenCode, Pi and Hermes Agent. Any tool that
-  speaks the OpenAI-compatible or Anthropic-compatible API can call the Router with an API key.
-  Don't promise support for other named tools.
+- **Other tools:** the 0gpc CLI connects Claude Code, OpenCode, Pi, Hermes Agent and Codex (Codex on
+  standard routes only). Any tool that speaks the OpenAI-compatible or Anthropic-compatible API can
+  call the Router with an API key. Don't promise support for other named tools.
 
 ## Usage guide
 
 Short version of what to say and what happens. Show it when the user asks how to use the skill. The
 agent previews every change first and saves only after the user confirms.
 
-**Run a coding agent on 0G models** (Claude Code, OpenCode V1, Pi, Hermes Agent, through the 0gpc
-CLI; restart the tool afterwards so it picks up the new model)
+**Run a coding agent on 0G models** (Claude Code, OpenCode, Pi, Hermes Agent, Codex, through the
+0gpc CLI; it applies to every project, and the tool stops using its subscription until you turn 0G
+off; restart the tool afterwards so it picks up the new model)
 
 | You want to                  | Say this                                                                    | What happens                                                                                                                                 |
 | ---------------------------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Put your coding agent on 0G  | "connect Claude Code in this project to 0G Private API"                     | Checks setup; you add your key in your own terminal, pick a model and approve the exact change                                               |
+| Put your coding agent on 0G  | "connect Claude Code to 0G Private API"                                     | Checks setup; you add your key in your own terminal, pick a model and approve the exact change                                               |
 | See which models you can use | "which models can Claude Code use on 0G Private API?" · "is glm-5.3 on 0G?" | Queries the live catalog right then, with price, context length, tool calling and Private support; no key, no cost                           |
 | Pick a model for coding      | "which 0G model is best for coding with Claude Code?"                       | Recommends one model from the live catalog, plus up to two alternatives, and says why                                                        |
 | Keep your code private       | "make sure Claude Code only uses Private (TEE) inference"                   | Has you set your key to Private on pc.0g.ai, then picks a model served by a TEE-attested provider                                            |
@@ -361,8 +370,8 @@ CLI; restart the tool afterwards so it picks up the new model)
 | Confirm it's working         | "am I on 0G now?" · "check my 0G connection"                                | Checks the local setup and points you to your requests in usage on pc.0g.ai; asks before a network check, which may cost a very small amount |
 | See what you've spent        | "how much have I spent on 0G?"                                              | Points you to usage and balance on pc.0g.ai; topping up is always your call                                                                  |
 | Replace your key             | "I need a new 0G key" · "I pasted my key into the chat"                     | You create a new key on pc.0g.ai and enter it in your own terminal; every connected tool picks it up                                         |
-| Use 0G in every project      | "use 0G Private API for Claude Code in all my projects"                     | Explains that this changes your global settings, previews it and asks before saving                                                          |
-| Go back to your usual setup  | "turn 0G off" · "go back to Anthropic"                                      | Removes only what 0gpc added; your other settings and your key stay                                                                          |
+| Keep your subscription       | "add 0G to my app, but keep Claude Code on my Claude plan"                  | Builds with 0G in your code; your coding tool and its subscription stay as they are                                                          |
+| Go back to your usual setup  | "turn 0G off" · "go back to Anthropic"                                      | Removes only what 0gpc added; your other settings and your key stay, and your subscription login works again                                 |
 
 **Build with 0G models in your app** (the agent lists live models, you pick a model and trust mode;
 the code reads your key from the environment; it asks before any request that costs money)
@@ -380,8 +389,8 @@ the code reads your key from the environment; it asks before any request that co
 | Embeddings          | "embed the Markdown files in ./docs with 0G Private API for semantic search" | Shows estimated tokens and cost   | none                                         |
 | Decisions           | "route each ticket in tickets.csv to billing, technical or other"            | Shows estimated tokens and cost   | none                                         |
 
-Prefer to do it yourself? Run `npx @0gfoundation/0gpc@latest` in your own terminal for the setup
-wizard.
+Prefer to do it yourself? In your own terminal, run `0gpc key set`, then
+`0gpc apply <tool> --model <id> --dry-run` and the same with `--yes`; `0gpc -h` lists every command.
 
 **Try, ask or fix**: say "which video models does 0G Private API have, and which support Private?"
 for a live list with prices (no key, no cost), try any model in the Playground first, or say "my 0G
