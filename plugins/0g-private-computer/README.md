@@ -89,8 +89,8 @@ payment card data or children's data without a written agreement.
 
 - Generate or edit images, video or audio.
 - Connect Claude Code or another coding tool to 0G models, or change its settings.
-- Make payments or add funds. You manage your balance on pc.0g.ai, which accepts card payments in US
-  dollars (through Stripe) and on-chain payments. The plugin has no part in either.
+- Make payments or add funds. You manage your prepaid balance on pc.0g.ai, by card in US dollars or
+  by depositing 0G on-chain. The plugin has no part in either.
 - Run code that uses your key, or install packages.
 
 ## Troubleshooting
