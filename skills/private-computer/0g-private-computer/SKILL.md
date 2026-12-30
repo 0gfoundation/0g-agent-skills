@@ -1,17 +1,17 @@
 ---
 name: 0g-private-computer
 description:
-  Use 0G Private Computer (pc.0g.ai) from an agent. Connect a coding tool (Claude Code, OpenCode,
-  Pi, Hermes Agent) to 0G models through the 0gpc CLI, or call the 0G Router from application code
-  for text, image understanding, image generation and editing, video generation and understanding,
-  speech-to-text, text-to-speech, embeddings and decisions (classify, score or flag a text with
-  calibrated probabilities). Covers API keys, the live model catalog, trust modes (Standard,
-  Verified, Private/TEE), previewed and reversible config changes, and cost confirmation. Use
-  whenever the user mentions 0G, 0G PC, pc.0g.ai, 0gpc, router-api.0g.ai, private or TEE inference,
-  or wants to run models through 0G, even if they don't name a tool. Requests that say "with 0G"
-  without mentioning a wallet are API-key Router requests and belong here. For wallet-signed Compute
-  Direct calls (broker SDK, per-provider sub-accounts, Advanced mode on pc.0g.ai, fine-tuning), use
-  the Compute skills instead.
+  Use 0G Private API (pc.0g.ai, formerly 0G Private Computer) from an agent. Connect a coding tool
+  (Claude Code, OpenCode, Pi, Hermes Agent) to 0G models through the 0gpc CLI, or call the 0G Router
+  from application code for text, image understanding, image generation and editing, video
+  generation and understanding, speech-to-text, text-to-speech, embeddings and decisions (classify,
+  score or flag a text with calibrated probabilities). Covers API keys, the live model catalog,
+  trust modes (Standard, Verified, Private/TEE), previewed and reversible config changes, and cost
+  confirmation. Use whenever the user mentions 0G, 0G PC, pc.0g.ai, 0gpc, router-api.0g.ai, private
+  or TEE inference, or wants to run models through 0G, even if they don't name a tool. Requests that
+  say "with 0G" without mentioning a wallet are API-key Router requests and belong here. For
+  wallet-signed Compute Direct calls (broker SDK, per-provider sub-accounts, Advanced mode on
+  pc.0g.ai, fine-tuning), use the Compute skills instead.
 compatibility:
   Connect flow needs macOS or Linux, Node.js 22+ and 0gpc 0.3.2+. Build flow works with any
   OpenAI-compatible client.
@@ -19,10 +19,10 @@ metadata:
   version: '0.5'
 ---
 
-# 0G Private Computer
+# 0G Private API
 
 > **Humans:** default start, in any coding agent that can read a URL (no Node.js needed): paste
-> `Read https://pc.0g.ai/skill and help me set up 0G Private Computer.` For long-term use (local,
+> `Read https://pc.0g.ai/skill and help me set up 0G Private API.` For long-term use (local,
 > reviewable, version-pinned; Node.js 22.20 or later):
 > `npx skills add 0gfoundation/0g-agent-skills/skills/private-computer/0g-private-computer`. Neither
 > installs anything else or starts setup; the agent first asks what you want.
@@ -159,7 +159,8 @@ request seems to ask for something else, explain why you won't do it that way.
    Node.js is missing, show the official install command and let the user decide. Node.js, `npx` and
    `0gpc` come into play only in Connect (or Fix, for a tool that is already connected), and only
    after the user chose it. Ask, Try, Build and Compute Direct never need them; a request to "set up
-   0G Private Computer" without a coding tool named is not a Connect request.
+   0G Private API" (or the old name, 0G Private Computer) without a coding tool named is not a
+   Connect request.
 8. **Evidence over claims.** A model saying which model it is proves nothing. Use 0gpc's checks,
    response metadata and usage on pc.0g.ai.
 9. **Speak the user's language.** Keep commands, paths and model ids exactly as they are.
@@ -167,26 +168,27 @@ request seems to ask for something else, explain why you won't do it that way.
 ## When there is no request yet
 
 Loading this skill is not a request, whether it came from the pasted line, `npx skills add` or a
-bare "set up 0G Private Computer". Run no command, read no file in `references/`, install nothing.
-Reply with the template below, in the user's language, with commands, paths, links and model ids
-unchanged. Fill `<version>` from `metadata.version` and `<source>` with `https://pc.0g.ai/skill` or
-`local install`. Keep the `npx skills add` line only when `<source>` is the URL. Then wait.
+bare "set up 0G Private API" (or the old "set up 0G Private Computer"). Run no command, read no file
+in `references/`, install nothing. Reply with the template below, in the user's language, with
+commands, paths, links and model ids unchanged. Fill `<version>` from `metadata.version` and
+`<source>` with `https://pc.0g.ai/skill` or `local install`. Keep the `npx skills add` line only
+when `<source>` is the URL. Then wait.
 
 ```
-0G Private Computer skill v<version> (read from <source>).
+0G Private API skill v<version> (read from <source>).
 For long-term use, install it: npx skills add 0gfoundation/0g-agent-skills/skills/private-computer/0g-private-computer
 (a local, reviewable, version-pinned copy; needs Node.js 22.20 or later).
 
 What do you want to do?
-1. Ask: what 0G PC is, which models, what they cost.
+1. Ask: what 0G Private API is, which models, what they cost.
    Say: "which models support Private mode?"  Models: https://pc.0g.ai/models
 2. Try: compare models in the Playground, no code.
    chat https://pc.0g.ai/playground/chat · image https://pc.0g.ai/playground/image
    video https://pc.0g.ai/playground/video · speech https://pc.0g.ai/playground/speech
 3. Connect: put Claude Code, OpenCode, Pi or Hermes Agent on 0G models (uses the 0gpc CLI).
-   Say: "connect Claude Code in this project to 0G PC"
+   Say: "connect Claude Code in this project to 0G Private API"
 4. Build: add 0G to your app or script (text, image, video, speech, embeddings, decisions).
-   Say: "add a streaming chat endpoint with 0G PC in Private mode"
+   Say: "add a streaming chat endpoint with 0G Private API in Private mode"
 5. Compute Direct: wallet-signed calls, broker SDK, sub-accounts, fine-tuning (the Compute skills,
    not this one). https://github.com/0gfoundation/0g-agent-skills/tree/main/skills/compute
    Install: npx skills add 0gfoundation/0g-agent-skills/skills/compute/<skill>, for example
@@ -277,7 +279,8 @@ Near misses:
 
 Ask a single question with two choices, then continue:
 
-- Flow unclear: "Should I connect your coding tool to 0G PC, or add 0G PC to your app's code?"
+- Flow unclear: "Should I connect your coding tool to 0G Private API, or add 0G Private API to your
+  app's code?"
 - Image or video unclear: "Do you want me to analyze an existing one, or generate a new one?"
 
 Don't start key setup, the CLI or code before the flow is clear.
@@ -318,8 +321,8 @@ Short answers to common questions; for prices and model lists, read the live cat
   mode, so a Private request never lands outside the Private set and a retry stays inside it.
 - **0G's own models:** the 0GM family, for example `0gm-1.0-35b-a3b` (agentic coding and tool use)
   and `0gm-1.0-35b-a3b-sia` (text-only, adds per-token reward guidance). Both run in TEE-attested
-  environments, so they work in Private mode. Context and prices: the live catalog. 0G PC also
-  serves official model APIs and open models.
+  environments, so they work in Private mode. Context and prices: the live catalog. 0G Private API
+  also serves official model APIs and open models.
 - **Modes differ per model:** a model hosted only on official APIs can't run in Private mode. Check
   the model's page on https://pc.0g.ai/models before relying on a mode.
 - **Where requests run:** Private runs only on TEE-backed GPUs (0G or third-party). Verified can
@@ -343,41 +346,41 @@ agent previews every change first and saves only after the user confirms.
 **Run a coding agent on 0G models** (Claude Code, OpenCode V1, Pi, Hermes Agent, through the 0gpc
 CLI; restart the tool afterwards so it picks up the new model)
 
-| You want to                  | Say this                                                             | What happens                                                                                                                                 |
-| ---------------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Put your coding agent on 0G  | "connect Claude Code in this project to 0G PC"                       | Checks setup; you add your key in your own terminal, pick a model and approve the exact change                                               |
-| See which models you can use | "which models can Claude Code use on 0G PC?" · "is glm-5.3 on 0G?"   | Queries the live catalog right then, with price, context length, tool calling and Private support; no key, no cost                           |
-| Pick a model for coding      | "which 0G model is best for coding with Claude Code?"                | Recommends one model from the live catalog, plus up to two alternatives, and says why                                                        |
-| Keep your code private       | "make sure Claude Code only uses Private (TEE) inference"            | Has you set your key to Private on pc.0g.ai, then picks a model served by a TEE-attested provider                                            |
-| Switch model                 | "switch to a cheaper 0G model" · "use a model with a longer context" | Shows the options, previews the change and saves it after you confirm                                                                        |
-| Confirm it's working         | "am I on 0G now?" · "check my 0G connection"                         | Checks the local setup and points you to your requests in usage on pc.0g.ai; asks before a network check, which may cost a very small amount |
-| See what you've spent        | "how much have I spent on 0G?"                                       | Points you to usage and balance on pc.0g.ai; topping up is always your call                                                                  |
-| Replace your key             | "I need a new 0G key" · "I pasted my key into the chat"              | You create a new key on pc.0g.ai and enter it in your own terminal; every connected tool picks it up                                         |
-| Use 0G in every project      | "use 0G PC for Claude Code in all my projects"                       | Explains that this changes your global settings, previews it and asks before saving                                                          |
-| Go back to your usual setup  | "turn 0G off" · "go back to Anthropic"                               | Removes only what 0gpc added; your other settings and your key stay                                                                          |
+| You want to                  | Say this                                                                    | What happens                                                                                                                                 |
+| ---------------------------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Put your coding agent on 0G  | "connect Claude Code in this project to 0G Private API"                     | Checks setup; you add your key in your own terminal, pick a model and approve the exact change                                               |
+| See which models you can use | "which models can Claude Code use on 0G Private API?" · "is glm-5.3 on 0G?" | Queries the live catalog right then, with price, context length, tool calling and Private support; no key, no cost                           |
+| Pick a model for coding      | "which 0G model is best for coding with Claude Code?"                       | Recommends one model from the live catalog, plus up to two alternatives, and says why                                                        |
+| Keep your code private       | "make sure Claude Code only uses Private (TEE) inference"                   | Has you set your key to Private on pc.0g.ai, then picks a model served by a TEE-attested provider                                            |
+| Switch model                 | "switch to a cheaper 0G model" · "use a model with a longer context"        | Shows the options, previews the change and saves it after you confirm                                                                        |
+| Confirm it's working         | "am I on 0G now?" · "check my 0G connection"                                | Checks the local setup and points you to your requests in usage on pc.0g.ai; asks before a network check, which may cost a very small amount |
+| See what you've spent        | "how much have I spent on 0G?"                                              | Points you to usage and balance on pc.0g.ai; topping up is always your call                                                                  |
+| Replace your key             | "I need a new 0G key" · "I pasted my key into the chat"                     | You create a new key on pc.0g.ai and enter it in your own terminal; every connected tool picks it up                                         |
+| Use 0G in every project      | "use 0G Private API for Claude Code in all my projects"                     | Explains that this changes your global settings, previews it and asks before saving                                                          |
+| Go back to your usual setup  | "turn 0G off" · "go back to Anthropic"                                      | Removes only what 0gpc added; your other settings and your key stay                                                                          |
 
 **Build with 0G models in your app** (the agent lists live models, you pick a model and trust mode;
 the code reads your key from the environment; it asks before any request that costs money)
 
-| Feature             | Say this                                                            | Before it runs                    | Try it                                       |
-| ------------------- | ------------------------------------------------------------------- | --------------------------------- | -------------------------------------------- |
-| Chat                | "add a streaming chat endpoint with 0G PC in Private mode"          | Picks a model with you            | [chat](https://pc.0g.ai/playground/chat)     |
-| Vision              | "extract the totals from these screenshots with 0G PC"              | Picks a vision model              | [chat](https://pc.0g.ai/playground/chat)     |
-| Image generation    | "generate a 1024x1024 hero image with 0G PC"                        | Shows the per-image price         | [image](https://pc.0g.ai/playground/image)   |
-| Image editing       | "replace the background of photo.jpg with white using 0G PC"        | Shows the price from the catalog  | [image](https://pc.0g.ai/playground/image)   |
-| Video generation    | "turn hero.png into a 5-second clip with 0G PC"                     | Shows duration and estimated cost | [video](https://pc.0g.ai/playground/video)   |
-| Video understanding | "summarize what happens in demo.mp4 with 0G PC"                     | Picks a model that accepts video  | none                                         |
-| Transcription       | "transcribe meeting.mp3 with 0G PC"                                 | Picks a speech-to-text model      | [speech](https://pc.0g.ai/playground/speech) |
-| Text-to-speech      | "read intro.md aloud with 0G PC and save it as intro.mp3"           | Shows characters and cost         | [speech](https://pc.0g.ai/playground/speech) |
-| Embeddings          | "embed the Markdown files in ./docs with 0G PC for semantic search" | Shows estimated tokens and cost   | none                                         |
-| Decisions           | "route each ticket in tickets.csv to billing, technical or other"   | Shows estimated tokens and cost   | none                                         |
+| Feature             | Say this                                                                     | Before it runs                    | Try it                                       |
+| ------------------- | ---------------------------------------------------------------------------- | --------------------------------- | -------------------------------------------- |
+| Chat                | "add a streaming chat endpoint with 0G Private API in Private mode"          | Picks a model with you            | [chat](https://pc.0g.ai/playground/chat)     |
+| Vision              | "extract the totals from these screenshots with 0G Private API"              | Picks a vision model              | [chat](https://pc.0g.ai/playground/chat)     |
+| Image generation    | "generate a 1024x1024 hero image with 0G Private API"                        | Shows the per-image price         | [image](https://pc.0g.ai/playground/image)   |
+| Image editing       | "replace the background of photo.jpg with white using 0G Private API"        | Shows the price from the catalog  | [image](https://pc.0g.ai/playground/image)   |
+| Video generation    | "turn hero.png into a 5-second clip with 0G Private API"                     | Shows duration and estimated cost | [video](https://pc.0g.ai/playground/video)   |
+| Video understanding | "summarize what happens in demo.mp4 with 0G Private API"                     | Picks a model that accepts video  | none                                         |
+| Transcription       | "transcribe meeting.mp3 with 0G Private API"                                 | Picks a speech-to-text model      | [speech](https://pc.0g.ai/playground/speech) |
+| Text-to-speech      | "read intro.md aloud with 0G Private API and save it as intro.mp3"           | Shows characters and cost         | [speech](https://pc.0g.ai/playground/speech) |
+| Embeddings          | "embed the Markdown files in ./docs with 0G Private API for semantic search" | Shows estimated tokens and cost   | none                                         |
+| Decisions           | "route each ticket in tickets.csv to billing, technical or other"            | Shows estimated tokens and cost   | none                                         |
 
 Prefer to do it yourself? Run `npx @0gfoundation/0gpc@latest` in your own terminal for the setup
 wizard.
 
-**Try, ask or fix**: say "which video models does 0G PC have, and which support Private?" for a live
-list with prices (no key, no cost), try any model in the Playground first, or say "my 0G setup
-stopped working" and the agent diagnoses first, then suggests the smallest fix you can undo.
+**Try, ask or fix**: say "which video models does 0G Private API have, and which support Private?"
+for a live list with prices (no key, no cost), try any model in the Playground first, or say "my 0G
+setup stopped working" and the agent diagnoses first, then suggests the smallest fix you can undo.
 
-**After `npx skills add`**: ask in plain words (for example "connect Claude Code to 0G PC") or type
-`/0g-private-computer` in Claude Code, and restart the tool after installing.
+**After `npx skills add`**: ask in plain words (for example "connect Claude Code to 0G Private API")
+or type `/0g-private-computer` in Claude Code, and restart the tool after installing.

@@ -2,7 +2,7 @@
 
 You are assisting a developer building on the **0G decentralized AI operating system**. This
 repository contains 23 agent skills across 6 categories: Storage, Compute, Chain, Cross-Layer,
-Private Computer, and AgenticID.
+Private API, and AgenticID.
 
 > **SDK packages were renamed.** The old `@0glabs/0g-ts-sdk` and `@0glabs/0g-serving-broker` are
 > deprecated on npm. Always use `@0gfoundation/0g-storage-ts-sdk` and
@@ -115,7 +115,7 @@ On-chain identity and reputation for AI agents. **This category uses `viem`, not
 - `skills/cross-layer/storage-plus-chain/SKILL.md` — On-chain refs to off-chain data
 - `skills/cross-layer/compute-plus-storage/SKILL.md` — AI inference + storage I/O
 
-### Private Computer
+### Private API
 
 Route by what the user wants:
 

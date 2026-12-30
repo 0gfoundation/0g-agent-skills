@@ -1,4 +1,4 @@
-# 0G PC: Connect flow
+# 0G Private API: Connect flow
 
 Part of the 0g-private-computer skill. Read [SKILL.md](../SKILL.md) first: its ground rules apply
 here, and it decides whether this is the right flow. This flow connects a coding tool to 0G models
@@ -62,9 +62,9 @@ and only the user can do them.
 
 **Step 3: Trust mode.** 0gpc 0.3 cannot set the trust mode; every request from the tool uses the API
 key's default. New keys default to **Standard**. For private inference, the usual reason to use 0G
-PC, the user sets the key to **Private** at Dashboard → API Keys → ⋯ → Edit on pc.0g.ai. Tell them
-this and ask which mode they are using. Done when the user has stated the trust mode. Only the user
-can change it.
+Private API, the user sets the key to **Private** at Dashboard → API Keys → ⋯ → Edit on pc.0g.ai.
+Tell them this and ask which mode they are using. Done when the user has stated the trust mode. Only
+the user can change it.
 
 **Step 4: Tool, scope, model.**
 
@@ -98,7 +98,7 @@ accepted it.
 **Step 8: Report.** Use this template every time, translated into the user's language:
 
 ```
-0G PC connected
+0G Private API connected
 Tool:        <tool>
 Scope:       <project: /path | user>
 Model:       <model id>

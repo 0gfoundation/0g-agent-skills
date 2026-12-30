@@ -1,4 +1,4 @@
-# 0G PC: Troubleshooting
+# 0G Private API: Troubleshooting
 
 Part of the 0g-private-computer skill. Read [SKILL.md](../SKILL.md) first: its ground rules apply
 here, and it decides whether this is the right flow. Use this file when something fails in either

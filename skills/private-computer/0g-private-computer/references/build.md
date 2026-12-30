@@ -1,4 +1,4 @@
-# 0G PC: Build flow
+# 0G Private API: Build flow
 
 Part of the 0g-private-computer skill. Read [SKILL.md](../SKILL.md) first: its ground rules apply
 here, and it decides whether this is the right flow. This flow covers application code that calls 0G
@@ -265,7 +265,7 @@ them when they differ from the notes below.
 When you finish, summarize with this template in the user's language:
 
 ```
-0G PC build summary
+0G Private API build summary
 Model:       <model id> (from pc.0g.ai/models)
 Modality:    <text | image understanding | image generation | image editing | transcription | text-to-speech | video generation | video understanding | embeddings | decisions>
 Trust mode:  <header value, or key default>

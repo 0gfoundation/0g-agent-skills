@@ -46,15 +46,15 @@ critical rules, and common mistakes for all 23 skills across 6 categories.
 | Storage + Chain   | `skills/cross-layer/storage-plus-chain/SKILL.md`   | "on-chain reference", "NFT metadata on 0G", "registry" |
 | Compute + Storage | `skills/cross-layer/compute-plus-storage/SKILL.md` | "AI with storage", "generate and store", "AI pipeline" |
 
-### Private Computer Skills
+### Private API Skills
 
-Use 0G Private Computer (pc.0g.ai) from an agent: connect a coding tool (Claude Code, OpenCode, Pi,
+Use 0G Private API (pc.0g.ai) from an agent: connect a coding tool (Claude Code, OpenCode, Pi,
 Hermes Agent) through the `0gpc` CLI, or call 0G models (text, image, video, speech) from app code
 with a pc.0g.ai API key.
 
-| Skill | Path                                                   | Triggers                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| ----- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 0G PC | `skills/private-computer/0g-private-computer/SKILL.md` | "put this project on 0G", "connect Claude Code/OpenCode/Pi/Hermes to 0G", "switch 0G model", "check or turn off 0G", "call 0G PC or router-api.0g.ai from my app", "chat with 0G models", "generate an image or video with 0G", "edit an image with 0G", "transcribe with 0G", "read text aloud with 0G", "embed text with 0G", "semantic search or RAG index with 0G", "classify, score or route text with 0G", "private or TEE inference", "0G Playground" |
+| Skill          | Path                                                   | Triggers                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| -------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0G Private API | `skills/private-computer/0g-private-computer/SKILL.md` | "put this project on 0G", "connect Claude Code/OpenCode/Pi/Hermes to 0G", "switch 0G model", "check or turn off 0G", "call 0G Private API or router-api.0g.ai from my app", "chat with 0G models", "generate an image or video with 0G", "edit an image with 0G", "transcribe with 0G", "read text aloud with 0G", "embed text with 0G", "semantic search or RAG index with 0G", "classify, score or route text with 0G", "private or TEE inference", "0G Playground" |
 
 Route by what the user wants:
 
@@ -220,16 +220,16 @@ Reputation availability is decided by `/config` (`verified_feedback_addr`).
 
 ## Manual handoffs (not auto-chained)
 
-The sequences above chain automatically. The Private Computer skill does not, and must not: it
-changes the user's configuration, so it runs only when the user asks for it, and it chains into no
-other skill.
+The sequences above chain automatically. The Private API skill does not, and must not: it changes
+the user's configuration, so it runs only when the user asks for it, and it chains into no other
+skill.
 
-| Situation                                    | Skill                 |
-| -------------------------------------------- | --------------------- |
-| First time putting a coding agent on 0G      | `0g-private-computer` |
-| Already on 0G, wants a different model       | `0g-private-computer` |
-| Wants a tool off 0G                          | `0g-private-computer` |
-| Wants to call the 0G PC Router from app code | `0g-private-computer` |
+| Situation                                                  | Skill                 |
+| ---------------------------------------------------------- | --------------------- |
+| First time putting a coding agent on 0G                    | `0g-private-computer` |
+| Already on 0G, wants a different model                     | `0g-private-computer` |
+| Wants a tool off 0G                                        | `0g-private-computer` |
+| Wants to call the 0G Router (0G Private API) from app code | `0g-private-computer` |
 
 `0g-private-computer` drives the `0gpc` CLI and never hand-edits a tool's config; see its ground
 rules.
