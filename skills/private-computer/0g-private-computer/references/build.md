@@ -2,7 +2,8 @@
 
 Part of the 0g-private-computer skill. Read [SKILL.md](../SKILL.md) first: its ground rules apply
 here, and it decides whether this is the right flow. This flow covers application code that calls 0G
-models through the Router.
+models through the Router. It doesn't change the model you, the agent, run on and touches no
+coding-tool configuration: a user's Claude or ChatGPT subscription stays in use.
 
 ## Setup
 
@@ -32,7 +33,8 @@ models through the Router.
   `tee_attested` is a hint, so check the model's page before relying on a mode. If the user needs
   Private (or Verified) and the model's page doesn't list that mode, stop: say so, and let the user
   pick another model or change the requirement. Never fall back to Standard on your own, and never
-  send the data anyway. What each mode guarantees:
+  send the data anyway. Private protects what is sent to 0G, not what you read first: see
+  [What Private protects](../SKILL.md#answers-for-ask). What each mode guarantees:
   [Trust modes](https://pc.0g.ai/docs/concepts/trust-modes.md).
   - The key's mode is a floor: the header can match or strengthen it. A weaker header gets
     `403 trust_mode_mismatch`; send the key's mode or a stronger one, or let the user change the key
