@@ -184,11 +184,11 @@ I can help in six ways:
 3 Connect — put your coding tool itself on 0G (Claude Code, OpenCode, Pi, Hermes Agent, Codex)
   with the 0gpc CLI. It saves your 0G Private API key for them: run `0gpc key set` in your own
   terminal (hidden input, never pasted here).
-4 Build — call 0G from your code: https://pc.0g.ai/docs/quickstart
+4 Build — call 0G from your code: https://pc.0g.ai/docs/quickstart.md
 5 Compute Direct — wallet-signed calls, broker SDK, fine-tuning:
   https://github.com/0gfoundation/0g-agent-skills/tree/main/skills/compute
 6 Fix — a 401, balance, a model that seems down: https://pc.0g.ai/status
-What's new (models, prices, behaviour): https://pc.0g.ai/docs/changelog
+What's new (models, prices, behaviour): https://pc.0g.ai/docs/changelog.md
 Connect and Build need an API key: https://pc.0g.ai/dashboard/api-keys
 ```
 
